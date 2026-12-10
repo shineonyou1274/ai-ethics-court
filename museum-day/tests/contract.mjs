@@ -9,6 +9,11 @@ for(const first of [true,false])for(const stay of [true,false])for(const rest of
  assert.deepEqual(checkRecord(r),[]);assert.equal(r.pay.total,salaryDay(annual,540-rest+(stay?12:0)).total);
  assert.equal(r.shift.end,'18:00');assert.equal(r.extra.actualEnd,stay?'18:12':'18:00');assert.equal(r.extra.firstVisitor,first);
 }
+// 박물관·방송국이 같이 쓰는 화면 틀과 보내기 창은 두 앱에서 같은 파일이에요.
+for(const file of ['frame.mjs','send-records.mjs','fonts.css'])assert.deepEqual(readFileSync(new URL('../dist/'+file,import.meta.url)),readFileSync(new URL('../../broadcast-day/dist/'+file,import.meta.url)),file+' 이 두 앱에서 같아요');
+// 글꼴은 앱 안에서만 불러와요. 바깥(구글) 주소가 없어요.
+for(const file of ['index.html','fonts.css'])assert.doesNotMatch(readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'),/googleapis|gstatic/);
+assert.match(readFileSync(new URL('../dist/send-records.mjs',import.meta.url),'utf8'),/이 코드는 선생님께만 보내요\. 친구들이 보는 곳에는 올리지 않아요\./);
 console.log('공통 원본 · 네 작업 · 급여와 결말 8경로 통과');
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{

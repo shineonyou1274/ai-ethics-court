@@ -4,7 +4,7 @@
 
 ## 열기
 
-저장소에서 `python3 -m http.server 8187`을 실행하고 `/museum-day/dist/`를 연다. 통합할 때는 이 디렉터리의 내용을 사이트의 `museum-day/`로 복사한다. 세션·지갑 공유는 다른 일터와 같은 origin에서 작동한다. 진입 카드·도장·빌드 목록은 총괄 담당 범위다.
+저장소에서 `python3 -m http.server 8821`을 실행하고 `/museum-day/dist/`를 연다. 통합할 때는 이 디렉터리의 내용을 사이트의 `museum-day/`로 복사한다. 세션·지갑 공유는 다른 일터와 같은 origin에서 작동한다. 진입 카드·도장·빌드 목록은 총괄 담당 범위다.
 
 ## 조작
 
@@ -31,3 +31,12 @@
 ### 재채점판의 조작
 
 흙을 덮은 부분에 붓을 짧게 대고 떼며 여러 번 쓴다. 뚜껑은 금빛 점 조각부터 기준을 잡는다. 진열장에서는 주황 경보등을 먼저 누르고 각 손잡이 테두리를 따라 호를 그린다. 초록 구간에서 보자기의 색과 유리의 물방울을 관찰한다. 장갑 사용은 이번 유약 없는 질그릇에 적용한 취급 결정이다. [아이오와 주 역사학회 원문](https://history.iowa.gov/resources/caretakers-historic-information/local-history-network/toolkits/glass-ceramics-stone)
+
+## 2026-12-10 시리즈 통일 (shared/DESIGN.md 8절)
+
+- 화면 틀은 `dist/frame.mjs` 에 있어요. 박물관과 방송국이 같은 파일을 써요(`tests/contract.mjs` 가 두 파일이 같은지 확인해요). 틀을 고치면 두 앱에 똑같이 고쳐요.
+- 글꼴(Jua, 고운돋움)은 `dist/fonts/` 에 실었어요. 바깥에서 불러오지 않아요.
+- 버튼은 `shared/design.css` 의 `.wd-btn` / `.wd-btn.ghost`, 판단 장면은 번호 붙은 `.choice` 카드예요. 위쪽 띠는 3D 위 왼쪽에 겹쳐 있고, 가까이 보기와 지도 카메라는 띠 높이만큼 아래 칸에 맞춰요(`studio.mjs` 의 `frameBench`, `frameMap`).
+- 첫 화면은 앞사람 기록이 있으면 "누구의 기록인가요?"를 먼저 물어요. 하루 중간 상태는 이 탭의 `sessionStorage` 에 남겨서 새로 고쳐도 이어 할 수 있어요(탭을 닫으면 사라져요).
+- 퇴근 뒤 순서: 오늘의 일당 명세서 → 퇴근길의 나(카드를 눌러 💛, 🪨) → 출근 기록에 남겼어요.
+- 검사: 저장소 맨 위에서 `python3 -m http.server 8821` 을 띄우고 `node museum-day/tests/day-browser.cjs` 를 돌려요. 폰 세 크기, PC(동작 줄이기), 3D 없는 기기(`flat`)를 실제 입력으로 처음부터 기록 보내기까지 해 봐요. `MUSEUM_DEVICE=phone|se|small|desktop|flat`, `MUSEUM_URL`, `MUSEUM_REVIEW`, `MUSEUM_VIDEO` 로 고를 수 있어요. 검사의 카메라는 앱의 `frameBench` 를 그대로 불러 써요(예전에는 식을 따로 적어 둬서 PC 화면에서 어긋났어요).
