@@ -11,7 +11,7 @@ export function openSendDialog(){
  <ul>${records.map(r=>`<li>${esc(r.job?.name)} · ${esc(r.date)}</li>`).join('')}</ul>
  <label for="sendName">번호나 이름</label><input id="sendName" maxlength="20" autocomplete="off" placeholder="예: 12번 또는 선생님이 정한 별명" required>
  <p>번호나 이름은 코드에 포함되며, 이 앱의 기기 저장소에는 남기지 않아요. 코드를 만들거나 복사해도 자동 전송되지 않아요.</p>
- <button id="makeCode">코드 만들기</button><div id="codeArea" hidden><label for="recordCode">내 출근 기록 코드</label><textarea id="recordCode" rows="5" readonly spellcheck="false"></textarea><button id="copyCode">복사하기</button><p>선생님이 알려 준 게시판이나 메신저에 붙여 넣어 주세요. 코드에는 번호나 이름, 직업, 날짜, 일당, 퇴근길 한 줄과 고른 순간·흥미 유형이 들어가요. 가게 매출은 포함하지 않아요.</p></div>
+ <button id="makeCode">코드 만들기</button><div id="codeArea" hidden><label for="recordCode">내 출근 기록 코드</label><textarea id="recordCode" rows="5" readonly spellcheck="false"></textarea><button id="copyCode">복사하기</button><p>이 코드는 선생님께만 보내요. 친구들이 보는 곳에는 올리지 않아요. 코드에는 번호나 이름, 직업, 날짜, 일당, 퇴근길 한 줄과 고른 순간·흥미 유형이 들어가요. 가게 매출은 포함하지 않아요.</p></div>
  `:'<p>아직 저장한 출근 기록이 없어요. 하루를 마치고 출근 기록을 저장한 뒤 다시 열어주세요.</p>'}
  <p id="sendStatus" role="status" aria-live="polite"></p><button id="closeSend">돌아가기</button>`;
  document.body.append(dialog);
