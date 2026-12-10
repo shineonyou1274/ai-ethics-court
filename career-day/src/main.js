@@ -643,11 +643,11 @@ function slip() {
     </table></div>
     <div class="fact"><b>이 일당은 어떻게 나왔을까?</b>
       커리어넷에 실린 ${esc(w.basis || w.name)}의 평균 연봉(중앙값) <b>${manwon(w.wage * 10000)}</b>을 한 달 209시간으로 나눠 시급을 냈어요.
-      ${p.floored ? `이렇게 계산하면 시급이 ${won(p.raw)}인데, ${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}보다 낮아요. 최저임금보다 적게 주는 것은 법으로 막혀 있어서, 오늘 일당은 최저 시급으로 계산했어요. 자료가 조사된 뒤로 최저임금이 올랐기 때문이에요.`
+      ${p.floored ? `이렇게 계산하면 시급이 ${won(p.raw)}인데, ${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}보다 낮아요. 최저 시급보다 적게 주는 것은 법으로 막혀 있어서, 오늘 일당은 최저 시급으로 계산했어요. 자료가 조사된 뒤로 최저 시급이 올랐기 때문이에요.`
         : `${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}의 ${(p.hourly / MIN_WAGE.hourly).toFixed(1)}배예요.`}
       ${p.floored ? '' : '처음 일을 시작하면 이보다 적고, '}경력과 일터에 따라 달라져요.</div>
     <p class="fine">자료: 커리어넷 직업정보(${esc(w.from || '출처 표기 없음')}${w.year ? `, ${w.year}년 기준` : ''}). ${esc(J.careernetNote || '')} 직업마다 조사한 사람 수가 적어서, 직업끼리 순위를 매기는 데 쓰면 안 돼요.</p>
-    <button class="btn" id="nx">퇴근길, 오늘을 돌아보기</button>`);
+    <div class="stickBar"><button class="btn" id="nx">퇴근길, 오늘을 돌아보기</button></div>`);
   on('#nx', () => { S.slipSeen = true; save(); reflect(); });
 }
 

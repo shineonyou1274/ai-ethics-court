@@ -559,3 +559,4 @@ button.rxCell { min-height: var(--tap); }
 @media not (min-aspect-ratio: 11/10) { #app.closeOn .ctrl button { width: var(--tap); height: var(--tap); } }
 #app.flowStick #nx { position: sticky; bottom: 4px; z-index: 2; box-shadow: 0 5px 0 var(--coral-d), 0 -6px 10px 8px var(--paper); }
 #app.flowStick #nx:disabled { opacity: 1; background: #dfc1b6; box-shadow: 0 5px 0 #cdb0a5, 0 -6px 10px 8px var(--paper); }
+#panel { scroll-padding-bottom: 14px; } /* 결과가 펴진 뒤 다음 단추까지 내려 줄 때, 단추 아래 그림자까지 보이게 */

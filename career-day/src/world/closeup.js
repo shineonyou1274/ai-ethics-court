@@ -217,7 +217,9 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
   const corner = new T.Vector3();
   function growLabels() {
     const k = Math.min(1.34, Math.max(1, 430 / (canvas.clientWidth || 430)));
-    const labels = [], fixed = []; cur.g.traverse((o) => { if (!o.geometry?.parameters) return; if (o.userData.label) labels.push(o); else if (o.userData.fixedLabel) fixed.push(o); });
+    // 집는 물건에 붙은 이름표 가운데 손가락에 잡히는 것(물건의 일부)은 키우지 않는다. 키우면 옆 물건을 가려 엉뚱한 것이 집힌다
+    const held = (o) => { if (o.raycast !== T.Mesh.prototype.raycast) return false; for (let q = o.parent; q; q = q.parent) if (cur.movers.some((m) => m.obj === q)) return true; return false; };
+    const labels = [], fixed = []; cur.g.traverse((o) => { if (!o.geometry?.parameters) return; if (o.userData.label && !held(o)) labels.push(o); else if (o.userData.label || o.userData.fixedLabel) fixed.push(o); });
     for (const o of labels) o.scale.setScalar(1);
     if (k <= 1.01 || !labels.length) return;
     cur.g.updateMatrixWorld(true);
