@@ -207,6 +207,39 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     // 집을 수 있는 물건은 살짝 들썩여 눈에 띄게
     for (const m of cur.movers) if (!m.placed && cur.drag?.m !== m) m.obj.position.y = m.y + Math.max(0, Math.sin(t * 3 + m.from[0])) * 0.06;
     cur.built.tick?.(dt, t);
+    // 좁은 폰에서는 이름표를 키운다 (아래 growLabels). 무대가 자리를 잡은 뒤와 칸의 폭이 바뀐 때에만 다시 잰다
+    const w = canvas.clientWidth, step = Math.min(4, Math.floor(cur.t / 0.5));
+    if (w !== cur.labelW || step !== cur.labelStep) { cur.labelW = w; cur.labelStep = step; growLabels(); }
+  }
+
+  // 좁은 폰의 이름표: 폭 430px 폰에서 보이는 크기보다 작아지지 않게 키운다 (320px 에서 1.34배까지).
+  // 옆 이름표와 겹치거나 화면 밖으로 나가면 그 이름표는 닿기 직전까지만 키운다. 무대와 물건은 그대로 둔다.
+  const corner = new T.Vector3();
+  function growLabels() {
+    const k = Math.min(1.34, Math.max(1, 430 / (canvas.clientWidth || 430)));
+    const labels = [], fixed = []; cur.g.traverse((o) => { if (!o.geometry?.parameters) return; if (o.userData.label) labels.push(o); else if (o.userData.fixedLabel) fixed.push(o); });
+    for (const o of labels) o.scale.setScalar(1);
+    if (k <= 1.01 || !labels.length) return;
+    cur.g.updateMatrixWorld(true);
+    const rect = (o) => {
+      const { width, height } = o.geometry.parameters; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { corner.set(sx * width / 2, sy * height / 2, 0).applyMatrix4(o.matrixWorld).project(camera); x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y); }
+      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, s: k };
+    };
+    const rects = labels.map(rect), walls = fixed.map(rect); // walls: 더 키우지 않는 이름표 (비켜 가야 할 자리)
+    const pad = 0.012; // 이름표 사이에 남길 틈 (화면 폭의 0.6%)
+    for (const r of rects) if (r.hx > 0) r.s = Math.min(r.s, Math.max(1, (0.985 - Math.abs(r.cx)) / r.hx)); // 화면 양옆 밖으로 나가지 않게
+    for (let a = 0; a < rects.length; a++) for (let b = a + 1; b < rects.length; b++) {
+      const A = rects[a], B = rects[b]; if (!(A.hx > 0) || !(B.hx > 0)) continue;
+      const fit = Math.max((Math.abs(A.cx - B.cx) - pad) / (A.hx + B.hx), (Math.abs(A.cy - B.cy) - pad) / (A.hy + B.hy)); // 둘을 똑같이 키울 때 닿기 직전의 배율
+      if (fit < k) { const s = Math.max(1, fit); A.s = Math.min(A.s, s); B.s = Math.min(B.s, s); }
+    }
+    for (const A of rects) for (const F of walls) {
+      if (!(A.hx > 0) || !(F.hx > 0)) continue;
+      const fit = Math.max((Math.abs(A.cx - F.cx) - pad - F.hx) / A.hx, (Math.abs(A.cy - F.cy) - pad - F.hy) / A.hy);
+      if (fit < A.s) A.s = Math.max(1, fit);
+    }
+    labels.forEach((o, n) => o.scale.setScalar(rects[n].s));
   }
 
   // 무대 좌표 → 화면 좌표 (실기 검사용)

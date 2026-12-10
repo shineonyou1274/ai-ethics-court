@@ -62,13 +62,13 @@ export const HOSP_B = {
       tag2(g, ['새봄 님이 말한 이름·생년월일', '김새봄 · 1958.03.14'], -0.9, 2.3, -1.25, 2.4, 0.62);
       tag2(g, ['오늘 검사', '생화학 (칼륨)'], 1.7, 1.25, -1.0, 1.4, 0.48);
       // 튜브 꽂이와 빈 튜브 셋: 뚜껑 색이 검사를 알려 준다
-      const RACK = [['purple', 0.75, '#8e6bbf', '보라 · 혈구'], ['sst', 1.5, '#e2b93b', '노랑 · 생화학'], ['blue', 2.25, '#7fb7d9', '하늘 · 응고']];
+      const RACK = [['purple', 0.75, '#8e6bbf', ['보라', '혈구']], ['sst', 1.5, '#e2b93b', ['노랑', '생화학']], ['blue', 2.25, '#7fb7d9', ['하늘', '응고']]];
       box(g, 1.5, 0.88, -0.2, 2.2, 0.12, 0.42, '#c9bfae');
-      const tubes = {}; for (const [id, x, c, t] of RACK) { tubes[id] = tube(g, x, 0.9, -0.2, c, 0.55); tag2(g, [t], x, 1.0, 0.3, 0.74, 0.32); }
+      const tubes = {}; for (const [id, x, c, t] of RACK) { tubes[id] = tube(g, x, 0.9, -0.2, c, 0.55); tag2(g, t, x, 0.98, 0.42, 0.72, 0.5, null, true); } // 뚜껑 색과 검사 이름을 두 줄로 크게 (작은 폰에서도 읽히게)
       const band = box(tubes.sst, 0, 0.3, 0.06, 0.2, 0.26, 0.04, '#ffffff'); band.visible = false; // 붙인 라벨
       const named = tag2(g, ['김새봄 1958.03.14 ✓'], 1.5, 1.82, -0.35, 1.6, 0.3, '#2f8f6c'); named.visible = false;
       // 라벨 둘: 같은 이름, 다른 생년월일
-      const sticker = (birth) => { const o = new T.Group(); box(o, 0, 0.012, 0, 0.82, 0.024, 0.34, '#ffffff'); box(o, -0.3, 0.026, 0, 0.12, 0.006, 0.26, '#344d63'); tag2(o, ['김새봄 · 생화학', birth], 0, 0.3, 0.08, 1.05, 0.5, null, true); g.add(o); return o; };
+      const sticker = (birth) => { const o = new T.Group(); box(o, 0, 0.012, 0, 0.82, 0.024, 0.34, '#ffffff'); box(o, -0.3, 0.026, 0, 0.12, 0.006, 0.26, '#344d63'); tag2(o, ['김새봄', birth], 0, 0.36, 0.08, 1.2, 0.66, null, true); g.add(o); return o; };
       const lab = sticker('1958.03.14'), labB = sticker('1987.06.02');
       tag(g, '라벨', -2.25, 1.1, 0.25, 0.55, 0.26);
       const okTag = tag2(g, ['꾹 눌렀어요 ✓'], -0.6, 1.45, -0.4, 1.3, 0.3, '#2f8f6c'); okTag.visible = false;

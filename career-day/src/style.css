@@ -532,3 +532,30 @@ details.again:not([open]) { position: absolute; top: -3px; right: 0; margin: 0; 
 .benchControls .btn.on { border-color: var(--mint-d); background: #eaf6f0; box-shadow: 0 5px 0 #b9dccd; }
 .benchControls .btn:disabled { opacity: .6; }
 #cuPick .pickAsk { margin: 12px 0 2px; font-size: 15px; color: var(--ink); }
+
+/* 위쪽 띠: 아주 좁은 폰에서 직업 이름이 잘릴 때 (main.js 의 fitHud) */
+#hud.snug { gap: 3px; inset-inline: 6px; }
+#hud.snug .gauge { padding: 2px 4px; gap: 2px; }
+#hud.snug #money { padding: 1px 6px; }
+#hud.snug #clock { padding-inline: 6px; }
+#app[class] #clock.wrapName { display: grid; border-radius: 14px; line-height: 1.15; }
+#app[class] #clock.wrapName i { white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; text-align: center; }
+
+/* 틀렸거나 빠뜨렸을 때의 한 줄 */
+.fine.warn { color: var(--coral-d); }
+/* 명찰 화면: 첫 단추는 글을 다 내리지 않아도 보이게 아래에 붙여 둔다 */
+.stickBar { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px 8px; background: linear-gradient(rgba(247,242,233,0), var(--paper) 26%); z-index: 2; }
+.stickBar .btn { margin-top: 0; }
+/* 누를 곳은 44px 이상 (아주 작은 폰은 40px 이상) */
+:root { --tap: 44px; }
+@media (max-width: 360px) { :root { --tap: 40px; } }
+details.again summary { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; }
+details.again:not([open]) { top: calc(11px - var(--tap) / 2); }
+details.ripple:not([open]) summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-height: var(--tap); margin: -7px -12px; padding: 0 12px; }
+.moment { min-height: var(--tap); }
+.link { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: var(--tap); margin-top: 8px; padding: 0 10px; }
+button.rxCell { min-height: var(--tap); }
+#app.pickOn.pickTight2 #ok { min-height: 40px; }
+@media not (min-aspect-ratio: 11/10) { #app.closeOn .ctrl button { width: var(--tap); height: var(--tap); } }
+#app.flowStick #nx { position: sticky; bottom: 4px; z-index: 2; box-shadow: 0 5px 0 var(--coral-d), 0 -6px 10px 8px var(--paper); }
+#app.flowStick #nx:disabled { opacity: 1; background: #dfc1b6; box-shadow: 0 5px 0 #cdb0a5, 0 -6px 10px 8px var(--paper); }
