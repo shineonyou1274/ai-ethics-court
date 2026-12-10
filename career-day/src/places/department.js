@@ -48,7 +48,7 @@ function furnish(g, room) {
 export function department(id) {
   const [sign,corridor,...spec]=departments[id];
   const fixtures={pharmacist:['medicine','shelves','dispense','counsel'],admin:['reception','pay','files','queue'],physio:['rehab','mat','bars','gear']}[id];
-  const rooms=[...spec,['office','인계 사무실'],['waiting',{pharmacist:'가온 님 대기석',admin:'이든 님 안내석',physio:'서우 님 휴식석'}[id]]].map(([key,name],i)=>({
+  const rooms=[...spec,['office','인계 사무실'],['waiting',{pharmacist:'가온 님 대기석',admin:'이든 님 안내석',physio:'서우 님 쉬는 자리'}[id]]].map(([key,name],i)=>({
     id:key,name,sign:name,...(i<4?BACK[i]:FRONT[i-4]),floorColor:['#d9dcc9','#ddd0b8','#c5d5d7','#d6ccda'][i%4],color:[corridor,'#dec4ab','#bcd1da','#c8c4d9'][i%4],
     ...(i===4||i===5?{npc:[-1.3,.28],staff:{coat:i===4?'#b5cdca':'#dcafa2',outfit:i===4?'white':'casual',hair:i===4?0:2}}:{}),
   }));

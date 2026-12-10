@@ -22,7 +22,7 @@ const day = {
     ],
   },
   order: {
-    title: '치료 시간을 준비해요', body: '오전 치료를 시작할 차례예요. 일의 순서를 맞춰 보세요.',
+    title: '치료 시간을 준비해요', body: '오전 치료를 시작할 차례예요. 일의 순서를 맞춰 봐요.',
     steps: ['담당 팀의 치료 계획 확인하기', '계획에 맞게 치료 공간 정리하기', '서우 님과 함께 치료 진행하기', '반응과 변화를 기록하기'],
     why: '계획을 알아야 공간을 맞게 준비하고, 진행한 것을 남겨야 다음 치료로 이어져요.', moment: '치료 준비 순서를 맞춘 순간', type: 'R',
   },
@@ -90,15 +90,15 @@ const afternoon = {
 };
 job.scenes = floorDay(job, {
   records:day.records, pick:day.pick, thanks:day.thanks, pickAt:360, pickPlace:'office', thanksPlace:'rehab',
-  text:{locker:'재활실 탈의실에서 근무를 준비해요.',dressed:'명찰을 달고 동료와 인사했어요.',recordsTodo:'오늘 일정 확인',records:'동료에게 오늘 방문 일정과 요청을 받아요.',breakSpeech:'먼저 쉬고 와요. 제가 자리를 지킬게요.',breakTalk:'오후 방문자에게 필요한 준비를 함께 짚었어요.',leave:'다음 근무자에게 인계를 마쳤어요.',pickTodo:'다음 치료사에게 인계'},
+  text:{locker:'재활치료실 탈의실에 왔어요. 첫 예약까지 조금 남았어요.',dressed:'치료복에 명찰을 달고 치료실 동료와 인사했어요.',recordsTodo:'오늘 예약과 기록 확인',records:'오늘 예약과 지난 치료 기록을 한 장씩 펼쳐 봐요.',breakSpeech:'“먼저 쉬고 와요. 치료실은 제가 볼게요.”',breakTalk:'“서우 님, 오늘 목표를 또렷하게 말씀하시던데요.” 환자분들 이야기를 나누니 오후에 살필 것이 또렷해졌어요.',leave:'퇴근 시각이에요. 치료실의 마지막 예약이 끝났어요.',pickTodo:'다음 치료사에게 남길 기록'},
   am:[
     { ...day.first, kind:'choice', atOff:25, place:'rehab', todo:{label:'서우 님 외출 목표 듣기' }, notice:{via:'번호 호출',text:'서우 님이 도착했어요.'} },
     { ...day.order, kind:'order', atOff:70, place:'counter', todo:{label:'운동 자리 준비' }, notice:{via:'업무 알림',text:'다음 예약을 위해 매트를 확인해 주세요.'} },
-    { ...day.after.order[0], kind:'hands', atOff:110, place:'store', todo:{label:'매트와 기구 정리' }, notice:{via:'동료',text:'방금 사용한 기구가 정리대에 남았어요.'} },
-    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'재활팀 목표 공유' }, notice:{via:'전화',text:'오늘 재활 일정을 함께 맞춰요.'} }
+    { ...day.after.order[0], kind:'hands', atOff:110, place:'store', todo:{label:'매트와 기구 정리' }, notice:{via:'동료',text:'“방금 쓴 기구가 바닥에 그대로 있어요.”'} },
+    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'재활팀 목표 공유' }, notice:{via:'전화',text:'“재활팀 회의 시간이에요. 오늘 일정을 함께 맞춰요.”'} }
   ],
   pm:[
-    { ...day.incident, kind:'choice', atOff:300, place:'rehab', todo:{label:'오후 활동 조율' }, notice:{via:'동료',text:'서우 님이 잠시 쉬고 싶다고 하세요.'} },
+    { ...day.incident, kind:'choice', atOff:300, place:'rehab', todo:{label:'오후 활동 조율' }, notice:{via:'동료',text:'“서우 님이 오늘은 유난히 지쳐 보이세요.”'} },
     {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:'“서우 님이 빵집 가는 길을 같이 봐 달라고 하세요.”'}},
   ],
 });

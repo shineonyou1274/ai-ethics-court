@@ -12,7 +12,7 @@ export function band(el, sc, { sfx, act, done }) {
   el.innerHTML = `<div class="chartCard"><small>📋 차트 · 오늘 설명할 환자</small>
       <div class="fields">${FIELDS.map(([k, n]) => `<span><small>${n}</small><b>${esc(sc.chart[k])}</b></span>`).join('')}</div></div>
     <div class="beds">${beds.map((b, i) => `<button class="bed" data-i="${i}"><i class="face" style="--hair:${b.hair}"></i><b>${esc(b.bed)}</b><small>눌러서 다가가기</small></button>`).join('')}</div>
-    <p class="handsMsg" id="bandMsg" role="status">침대를 하나 골라 다가가 보세요.</p><div id="bandView"></div>`;
+    <p class="handsMsg" id="bandMsg" role="status">침대를 하나 골라 다가가 봐요.</p><div id="bandView"></div>`;
   const msg = (t, bad) => { const m = el.querySelector('#bandMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
 
   function paintBeds() {
@@ -29,7 +29,7 @@ export function band(el, sc, { sfx, act, done }) {
     const b = beds[open], r = read[open];
     v.innerHTML = `<div class="speech"><small>${esc(b.bed)}</small>${esc(b.say)}</div>
       <div class="wrist"><span class="barcode" aria-hidden="true"></span>${FIELDS.map(([k, n]) => `<button class="wfield ${r.has(k) ? 'read' : ''}" data-k="${k}"><small>${n}</small><b>${r.has(k) ? esc(b[k]) : '눌러서 읽기'}</b></button>`).join('')}</div>
-      <p class="fine">팔찌에서 두 가지 이상을 읽고 차트와 견주어 보세요. (${Math.min(r.size, 2)}/2)</p>
+      <p class="fine">팔찌에서 두 가지 이상을 읽고 차트와 견주어 봐요. (${Math.min(r.size, 2)}/2)</p>
       <div class="twin"><button class="btn" id="bYes" ${r.size < 2 || finished ? 'disabled' : ''}>이분이 하늘 님이 맞아요</button><button class="btn ghost" id="bNo" ${r.size < 2 || finished ? 'disabled' : ''}>다른 분이에요</button></div>`;
     v.querySelectorAll('.wfield').forEach((f) => f.addEventListener('click', () => {
       if (finished) return; r.add(f.dataset.k); sfx('tap'); act('inspect'); paintBand();
@@ -57,7 +57,7 @@ export function band(el, sc, { sfx, act, done }) {
 
   el.querySelectorAll('.bed').forEach((b) => b.addEventListener('click', () => {
     const i = +b.dataset.i; if (finished || out[i]) return;
-    open = i; sfx('pop'); act('inspect'); paintBeds(); paintBand(); msg('팔찌의 칸을 눌러 읽어 보세요.');
+    open = i; sfx('pop'); act('inspect'); paintBeds(); paintBand(); msg('팔찌의 칸을 눌러 읽어 봐요.');
   }));
   return () => {};
 }

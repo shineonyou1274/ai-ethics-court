@@ -14,7 +14,7 @@ const job = {
 
 const day = {
   recordsTitle: '오늘의 접수 현황 열기',
-  records: [['오늘의 일정', '방문 접수 · 일정 확인 · 서류 안내'], ['가상 접수번호', 'ADM-0719'], ['공지', '오늘부터 2번 진료실이 3층으로 옮김']],
+  records: [['오늘의 일정', '방문 접수 · 일정 확인 · 서류 안내'], ['점심 교대', '자리를 비울 때는 서류 보관 · 화면 잠금'], ['공지', '오늘부터 2번 진료실이 3층으로 옮김']],
   first: {
     title: '첫 만남의 한마디', body: '아침 접수 창구에 줄이 길어요. 처음 온 이든 님이 다가와요.',
     speaker: '가상 인물 · 정이든', speech: '“처음 와서 어디로 가야 할지 모르겠어요.”',
@@ -25,7 +25,7 @@ const day = {
     ],
   },
   order: {
-    title: '처음 온 사람의 접수', body: '다음 방문자를 접수할 차례예요. 일의 순서를 맞춰 보세요.',
+    title: '처음 온 사람의 접수', body: '다음 방문자를 접수할 차례예요. 일의 순서를 맞춰 봐요.',
     steps: ['방문 목적 듣기', '신분과 예약 정보 확인하기', '접수하고 번호표 드리기', '갈 곳과 순서 안내하기'],
     why: '무엇 때문에 왔는지 들어야 맞는 접수를 할 수 있고, 접수가 끝나야 갈 곳을 알려 줄 수 있어요.', moment: '접수 순서를 맞춘 순간', type: 'C',
   },
@@ -39,7 +39,7 @@ const day = {
       trays: [{ id: 'desk', label: '접수 창구', icon: '🗂️' }, { id: 'pay', label: '수납 창구', icon: '🧾' }, { id: 'lock', label: '잠금 서류함', icon: '🔒' }],
       cards: [
         { label: '처음 오신 분 접수 신청서', sub: '오늘 받은 것', to: 'desk', why: '접수에 쓰는 서류는 접수 창구로 보내요.' },
-        { label: '진료 접수증', sub: '이든 님 · 3층 진료실', to: 'desk', why: '접수에 쓰는 서류는 접수 창구로 보내요.' },
+        { label: '진료 접수증', sub: '이든 님 · 2번 진료실', to: 'desk', why: '접수에 쓰는 서류는 접수 창구로 보내요.' },
         { label: '진료비 영수증', sub: '수납 끝남', to: 'pay', why: '진료비를 받고 내준 서류는 수납 창구에 모아요.' },
         { label: '진료비 세부 내역서', sub: '발급 요청분', to: 'pay', why: '진료비에 관한 서류는 수납 창구에 모아요.' },
         { label: '신분증 사본', sub: '주민등록번호가 보임', to: 'lock', why: '주민등록번호처럼 민감한 정보가 담긴 서류는 아무나 볼 수 없게 잠금함에 넣어요.' },
@@ -93,25 +93,25 @@ const day = {
 };
 const afternoon = {
   moment: '바뀐 진료실 길을 표시한 순간', type: null, kind: 'hands', game: 'adminroute', closeup: true, atOff: 330, place: 'meeting',
-  title: '바뀐 진료실 안내', body: '이든 님이 2층 옛 진료실 앞에서 길을 잃었어요. 복도 모형에서 이든 님이 걷는 길을 따라 안내 표지를 세워요.',
-  fact: '진료실이 옮겨지면 방문자가 길을 꺾는 자리(승강기 앞)와 도착하는 자리(문 앞)에 안내를 둬요. 옛 자리에도 안내가 필요할 수 있어요. (단순화한 체험이에요)',
+  title: '바뀐 진료실 안내', body: '오후 진료를 보러 온 이든 님이 2층 옛 진료실 앞에서 헤매고 있어요. 접수증에는 ‘2번 진료실’이라고만 적혀 있어요. 복도 모형에서 이든 님이 걷는 길을 따라 안내 표지를 세워요.',
+  fact: '진료실이 옮겨지면 방문자가 길을 꺾는 자리(엘리베이터 앞)와 도착하는 자리(문 앞)에 안내를 둬요. 옛 자리에도 안내가 필요할 수 있어요. (단순화한 체험이에요)',
   grades: {
-    neat: { fx: { team: 2 }, text: '이든 님이 승강기에서 방향을 확인하고 새 진료실에 도착했어요.' },
-    redo: { fx: { delay: 3 }, text: '이든 님이 승강기에서 방향을 확인하고 새 진료실에 도착했어요. 표지 자리를 고쳐 3분 더 걸렸어요.' },
+    neat: { fx: { team: 2 }, text: '이든 님이 엘리베이터에서 방향을 확인하고 새 진료실에 도착했어요.' },
+    redo: { fx: { delay: 3 }, text: '이든 님이 엘리베이터에서 방향을 확인하고 새 진료실에 도착했어요. 표지 자리를 고쳐 3분 더 걸렸어요.' },
   },
 };
 job.scenes = floorDay(job, {
   records:day.records, pick:day.pick, thanks:day.thanks, pickAt:360, pickPlace:'reception', thanksPlace:'reception',
-  text:{locker:'원무과 탈의실에서 근무를 준비해요.',dressed:'명찰을 달고 동료와 인사했어요.',recordsTodo:'오늘 일정 확인',records:'동료에게 오늘 방문 일정과 요청을 받아요.',breakSpeech:'먼저 쉬고 와요. 제가 자리를 지킬게요.',breakTalk:'오후 방문자에게 필요한 준비를 함께 짚었어요.',leave:'다음 근무자에게 인계를 마쳤어요.',pickTodo:'이든 님 서류 발급 확인'},
+  text:{locker:'원무과 탈의실에 왔어요. 창구 문을 열기까지 10분 남았어요.',dressed:'근무복에 명찰을 달고 창구 동료와 인사했어요.',recordsTodo:'오늘 접수 현황 확인',records:'오늘 접수 현황과 공지를 한 장씩 펼쳐 봐요.',breakSpeech:'“먼저 다녀와요. 창구는 제가 볼게요.”',breakTalk:'“오늘 처음 오신 분이 많네요.” 헷갈리는 안내를 서로 맞춰 보니 오후 창구가 든든해요.',leave:'퇴근 시각이에요. 번호표 기계가 멈추고 창구 불이 하나씩 꺼져요.',pickTodo:'이든 님 서류 발급 확인'},
   am:[
     { ...day.first, kind:'choice', atOff:25, place:'reception', todo:{label:'이든 님 접수 안내' }, notice:{via:'번호 호출',text:'이든 님 차례예요. 처음 오셨대요.'} },
     { ...day.order, kind:'order', atOff:70, place:'reception', todo:{label:'새 방문자 접수' }, notice:{via:'업무 알림',text:'다음 접수 번호가 떴어요.'} },
-    { ...day.after.order[0], kind:'hands', atOff:110, place:'reception', todo:{label:'창구 교대 · 서류 보관' }, notice:{via:'동료',text:'창구 교대 전에 서류를 정리해 주세요.'} },
-    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'진료실 이동 공지 확인' }, notice:{via:'전화',text:'진료실 위치가 바뀌었어요.'} }
+    { ...day.after.order[0], kind:'hands', atOff:110, place:'reception', todo:{label:'창구 교대 · 서류 보관' }, notice:{via:'동료',text:'“창구 교대 전에 서류를 정리해 주세요.”'} },
+    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'진료실 이동 공지 확인' }, notice:{via:'전화',text:'“오늘부터 2번 진료실이 3층으로 옮겼어요.”'} }
   ],
   pm:[
-    { ...day.incident, kind:'choice', atOff:300, place:'meeting', todo:{label:'대기 중인 방문자 안내' }, notice:{via:'동료',text:'이전 진료실 앞에서 기다리는 분들이 있어요.'} },
-    {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:afternoon.body}},
+    { ...day.incident, kind:'choice', atOff:300, place:'meeting', todo:{label:'대기 중인 방문자 안내' }, notice:{via:'동료',text:'“옛 진료실 앞에서 기다리는 분들이 있어요.”'} },
+    {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:'“이든 님이 2층에서 진료실을 못 찾고 계세요.”'}},
   ],
 });
 export default job;

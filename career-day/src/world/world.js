@@ -163,7 +163,7 @@ export function createWorld(canvas, el, place, opts = {}) {
   function walkTo(pt, arrive = null, note = null) {
     if (!walking || !nav) return false;
     const from = player.root.position, route = nav.path({ x: from.x, z: from.z }, pt);
-    if (!route) { walking.onNote?.('그곳으로는 갈 수 없어요. 가까운 바닥을 눌러 보세요.'); return false; }
+    if (!route) { walking.onNote?.('그곳으로는 갈 수 없어요. 가까운 바닥을 눌러 봐요.'); return false; }
     walking.route = route; walking.arrive = arrive; walking.note = note;
     const end = route[route.length - 1] || pt;
     tapRing.position.set(end.x, 0.065, end.z); tapRing.visible = !arrive; // 갈 곳 고리가 이미 있으면 누른 곳 표시는 따로 두지 않는다

@@ -11,18 +11,18 @@ const job = {
 };
 
 const day = {
-  records: [['오늘의 일정', '처방 검토 · 조제 과정 확인 · 상담'], ['가상 접수번호', 'PH-0624'], ['가온 님의 요청', '설명을 다시 듣고 싶음 · 질문 메모 있음']],
+  records: [['오늘의 일정', '처방 검토 · 조제 과정 확인 · 상담'], ['확인할 것', '의료진에게 물어볼 처방 1건'], ['가온 님의 요청', '설명을 다시 듣고 싶음 · 질문 수첩 있음']],
   first: {
-    title: '첫 만남의 한마디', body: '상담실에 가온 님이 메모를 들고 왔어요. 검토할 처방도 쌓여 있어요.',
+    title: '첫 만남의 한마디', body: '상담실에 가온 님이 질문을 적은 수첩을 들고 왔어요. 검토할 처방도 쌓여 있어요.',
     speaker: '가상 인물 · 오가온', speech: '“받은 설명 중 헷갈리는 부분을 다시 여쭤보고 싶어요.”',
     options: [
-      { label: '가온 님의 질문 메모를 처음부터 하나씩 함께 짚기', fx: { care: 11, delay: 14, energy: -3 }, reply: '메모의 물음표가 하나씩 지워졌어요. 그동안 검토할 처방이 더 쌓였어요.', moment: '질문 메모를 함께 짚은 순간', type: 'S' },
+      { label: '가온 님의 질문 수첩을 처음부터 하나씩 함께 짚기', fx: { care: 11, delay: 14, energy: -3 }, reply: '수첩의 물음표가 하나씩 지워졌어요. 그동안 검토할 처방이 더 쌓였어요.', moment: '질문 수첩을 함께 짚은 순간', type: 'S' },
       { label: '가장 헷갈리는 한 가지를 먼저 풀고, 나머지는 안내문으로 드리기', fx: { care: 6, delay: 5 }, flag: 'sheet', reply: '“이게 제일 궁금했어요.” 나머지는 집에서 볼 수 있는 안내문에 담았어요.', moment: '가장 급한 질문부터 푼 순간', type: 'C' },
       { label: '처방 검토를 먼저 마치고, 오후 상담 시간을 잡아 드리기', fx: { care: -1, team: 4 }, flag: 'promise', reply: '“3시에 다시 올게요.” 처방 검토가 제때 이어졌어요. 오후에 지킬 약속이 생겼어요.', moment: '상담 시간을 따로 잡은 순간', type: 'C' },
     ],
   },
   order: {
-    title: '한 번 더 확인하는 아침', body: '바쁘게 들어오는 처방 사이에서도 확인 과정을 건너뛰지 않아요. 순서를 맞춰 보세요.',
+    title: '한 번 더 확인하는 아침', body: '바쁘게 들어오는 처방 사이에서도 확인 과정을 건너뛰지 않아요. 순서를 맞춰 봐요.',
     steps: ['처방을 접수하기', '대상자 정보와 처방 내용 대조하기', '확인이 필요한 부분은 담당 의료진에게 묻기', '확인된 처방의 조제와 복약 안내 준비하기'],
     why: '누구의 처방인지, 맞는 처방인지 확인한 뒤에 준비해야 해요.', moment: '처방 확인 순서를 맞춘 순간', type: 'C',
   },
@@ -77,33 +77,33 @@ const day = {
   },
   thanks: [
     { if: (s) => s.flags.sheet, text: '“안내문에 적어 주신 건 집에서 다시 볼게요.”', fx: { care: 2 } },
-    { text: '“질문 메모를 하나씩 함께 읽으니 헷갈리던 부분을 찾았어요.”' },
+    { text: '“질문 수첩을 하나씩 함께 읽으니 헷갈리던 부분을 찾았어요.”' },
   ],
 };
-day.incident.options.push({label:'약속대로 가온 님과 상담하기', when:s=>!!s.flags.promise, flag:'kept', fx:{care:7,delay:8}, reply:'가온 님이 메모를 들고 상담실에 들어왔어요.',moment:'약속한 상담을 지킨 순간',type:'S'});
-day.thanks.unshift({if:s=>s.flags.kept,text:'“세 시에 메모를 함께 봐 주셔서 질문을 정리했어요.”'},{if:s=>s.flags.promise,text:'“오늘 상담 약속은 놓쳤어요. 다음에는 언제 만날까요?”'});
+day.incident.options.push({label:'약속대로 가온 님과 상담하기', when:s=>!!s.flags.promise, flag:'kept', fx:{care:7,delay:8}, reply:'가온 님이 수첩을 들고 상담실에 들어왔어요.',moment:'약속한 상담을 지킨 순간',type:'S'});
+day.thanks.unshift({if:s=>s.flags.kept,text:'“세 시에 수첩을 함께 봐 주셔서 질문을 정리했어요.”'},{if:s=>s.flags.promise,text:'“오늘 상담 약속은 놓쳤어요. 다음에는 언제 만날까요?”'});
 const afternoon = {
   moment: '상담 자료를 이어 준 순간', type: null, kind: 'hands', game: 'rxhandoff', closeup: true, atOff: 300, place: 'meeting',
   title: '가온 님 상담 준비', body: '약속한 세 시, 가온 님이 질문을 적은 수첩을 들고 오셨어요. 함께 펼쳐 보고, 약 봉투 라벨에서 답을 짚고, 확인이 필요한 질문은 의료진에게 넘겨요.',
   fact: '복약 상담에서는 약 봉투의 라벨을 함께 보며 설명해요. 확인하지 않은 질문은 짐작으로 답하지 않고 의료진에게 확인해요. (단순화한 체험이에요)',
   grades: {
-    neat: { fx: { team: 2 }, text: '가온 님은 설명을 다시 들었고, 미회신 문의는 동료가 이어받았어요.' },
-    redo: { fx: { delay: 3 }, text: '가온 님은 설명을 다시 들었고, 미회신 문의는 동료가 이어받았어요. 다시 짚고 고치느라 3분 더 걸렸어요.' },
+    neat: { fx: { team: 2 }, text: '가온 님은 설명을 다시 들었고, 아직 답이 오지 않은 질문은 동료가 이어받았어요.' },
+    redo: { fx: { delay: 3 }, text: '가온 님은 설명을 다시 들었고, 아직 답이 오지 않은 질문은 동료가 이어받았어요. 다시 짚고 고치느라 3분 더 걸렸어요.' },
   },
   skip: s => !s.flags.kept,
 };
 job.scenes = floorDay(job, {
   records:day.records, pick:day.pick, thanks:day.thanks, pickAt:360, pickPlace:'office', thanksPlace:'meeting',
-  text:{locker:'약제실 탈의실에서 근무를 준비해요.',dressed:'명찰을 달고 동료와 인사했어요.',recordsTodo:'오늘 일정 확인',records:'동료에게 오늘 방문 일정과 요청을 받아요.',breakSpeech:'먼저 쉬고 와요. 제가 자리를 지킬게요.',breakTalk:'오후 방문자에게 필요한 준비를 함께 짚었어요.',leave:'다음 근무자에게 인계를 마쳤어요.',pickTodo:'미해결 질문 기록'},
+  text:{locker:'약제실 탈의실에 왔어요. 조제실에는 벌써 처방이 들어오고 있어요.',dressed:'흰 가운에 명찰을 달고 조제실 동료와 인사했어요.',recordsTodo:'오늘 처방과 상담 확인',records:'오늘 검토할 처방과 상담 약속을 한 장씩 펼쳐 봐요.',breakSpeech:'“먼저 쉬고 와요. 조제실은 제가 볼게요.”',breakTalk:'“오전에 처방이 정말 많았죠.” 헷갈렸던 곳을 서로 나누니 오후에 확인할 것이 또렷해졌어요.',leave:'퇴근 시각이에요. 저녁 근무 약사가 조제실에 들어와요.',pickTodo:'답을 기다리는 질문 적기'},
   am:[
-    { ...day.first, kind:'choice', atOff:25, place:'meeting', todo:{label:'가온 님 질문 듣기' }, notice:{via:'번호 호출',text:'가온 님이 질문 메모를 들고 오셨어요.'} },
+    { ...day.first, kind:'choice', atOff:25, place:'meeting', todo:{label:'가온 님 질문 듣기' }, notice:{via:'번호 호출',text:'가온 님 차례예요. 질문 수첩을 들고 오셨어요.'} },
     { ...day.order, kind:'order', atOff:70, place:'pharmacy', todo:{label:'처방 접수 순서 확인' }, notice:{via:'업무 알림',text:'새 처방 기록이 도착했어요.'} },
-    { ...day.after.order[0], kind:'hands', atOff:110, place:'pharmacy', todo:{label:'봉투 대조 · 가온 님' }, notice:{via:'동료',text:'봉투를 내보내기 전에 기록을 함께 봐 주세요.'} },
-    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'미확인 처방 문의' }, notice:{via:'전화',text:'의료진에게 확인할 질문이 있어요.'} }
+    { ...day.after.order[0], kind:'hands', atOff:110, place:'pharmacy', todo:{label:'봉투 대조 · 가온 님' }, notice:{via:'동료',text:'“봉투를 내보내기 전에 한 번 같이 봐 주세요.”'} },
+    { ...day.team, kind:'choice', atOff:168, place:'office', todo:{label:'확인할 처방 묻기' }, notice:{via:'동료',text:'“확인이 필요한 처방이 하나 있어요.”'} }
   ],
   pm:[
-    { ...day.incident, kind:'choice', atOff:290, place:'counter', todo:[{label:'상담 대기 조정'},{label:'15:00 가온 님 상담',via:'약속',at:'15:00',known:s=>!!s.flags.promise,now:(s,i)=>s.i===i||(s.flags.kept&&s.i===i+1),done:(s,i)=>s.flags.kept&&s.i>i+1,missed:(s,i)=>s.i>i&&!s.flags.kept}], notice:{via:'동료',text:'상담 대기자가 늘었어요.'} },
-    {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:afternoon.body}},
+    { ...day.incident, kind:'choice', atOff:290, place:'counter', todo:[{label:'상담 순서 정하기'},{label:'15:00 가온 님 상담',via:'약속',at:'15:00',known:s=>!!s.flags.promise,now:(s,i)=>s.i===i||(s.flags.kept&&s.i===i+1),done:(s,i)=>s.flags.kept&&s.i>i+1,missed:(s,i)=>s.i>i&&!s.flags.kept}], notice:{via:'동료',text:'“상담을 기다리는 분이 늘었어요.”'} },
+    {...afternoon,todo:{label:afternoon.title},notice:{via:'약속',text:'세 시예요. 가온 님이 상담실에 오셨어요.'}},
   ],
 });
 export default job;

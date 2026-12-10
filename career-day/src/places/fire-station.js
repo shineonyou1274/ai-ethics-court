@@ -90,7 +90,7 @@ export default {
   id: 'fire-station',
   name: '다솜 소방서',
   icon: '🚒',
-  color: '#d2553f', colorD: '#a8402d', // 일터 색 (shared/DESIGN.md §1)
+  color: '#c8492f', colorD: '#a23a25', // 일터 색 (shared/DESIGN.md §1). 큰 버튼의 흰 글자가 4.5:1 이상으로 읽히게 조금 짙게 했다
   quiet: ['lounge', 'locker', 'meeting', 'drill', 'scene', 'alarm'], // 기다리는 사람이 따라오지 않는 곳
   rooms,
   sets,

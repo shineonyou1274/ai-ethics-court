@@ -53,7 +53,7 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       for(const x of [-1.8,-1.8,0,0,1.8,1.8])await dragTo(src,[x,.81,-.82]);await touchModel(lock);
     },
     '바뀐 진료실 안내':async()=>{for(const x of [-1.55,1.55])await dragTo([-x*.78,.68,1.35],[x,.7,-.08]);},
-    '서우 님과 외출 경로 짚기':async()=>{const bench=[-1.3,.76,1.14];if(mode==='messy'){await dragTo(bench,[1.15,.82,-.64]);await feedback('오르기 전에','wrong');}await dragTo(bench,[-1.72,.82,-.64]);await dragTo([1.25,.76,1.14],[0,.82,-.64]);},
+    '서우 님과 외출 길 살피기':async()=>{const bench=[-1.3,.76,1.14];if(mode==='messy'){await dragTo(bench,[1.15,.82,-.64]);await feedback('오르기 전에','wrong');}await dragTo(bench,[-1.72,.82,-.64]);await dragTo([1.25,.76,1.14],[0,.82,-.64]);},
     '치료를 마친 자리':async()=>{
       await rub([[-1.8,.4,.33],[-1,.25,.32],[-.5,.7,.24]],.555);
       for(const [x,z,to] of [[.6,1.25,.35],[1.4,1.35,1.3],[2.2,1.25,2.25]]) await dragTo([x,.13,z],[to,.72,-1.35]);

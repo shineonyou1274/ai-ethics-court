@@ -279,7 +279,7 @@ function scene() {
 // 찾아온 일(무전·출동 벨)과 받은 일 목록을 보여 주고, 다음 일이 있는 자리에 표시를 띄운다.
 // 학생은 바닥이나 표시를 눌러 걷거나, 아래 큰 버튼을 눌러 그 자리로 걸어간다. 닿으면 장면이 열린다. 일터 밖은 소방차로 오간다.
 const VIA = { 일정: '🗓️', 무전: '📻', '출동 벨': '🔔', '호출 벨': '🔔', 팀장: '💬', 동료: '💬', 의사: '🩺', 약속: '🤝', 전화: '📞' };
-Object.assign(VIA, { 호출기: '📟', 간호사: '💬', 선배: '💬', '안내 데스크': '💬', 방문자: '💬' }); // 의사·환경미화 직원의 걷는 하루
+Object.assign(VIA, { '번호 호출': '🔔', '업무 알림': '📋', 호출기: '📟', 간호사: '💬', 선배: '💬', '안내 데스크': '💬', 방문자: '💬' }); // 의사·환경미화 직원의 걷는 하루
 const VIA_SOUND = { '출동 벨': 'bell', '호출 벨': 'bell', 무전: 'radio', 전화: 'radio', 호출기: 'radio' }; // 그 밖(동료·의사·팀장)은 짧은 알림음
 const ro = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; }; // 받침 따라 '로/으로'
 function inboxHtml(list, tight = false, fold = false) { // fold: PC에서도 목록이 넘치면 마친 일을 한 줄로 모은다 (fitWalk)
@@ -413,7 +413,7 @@ function tasks(sc, head, body) {
 function records(sc, head, body) {
   const open = new Set();
   view(`${head}${body}${sc.records.map(([k, v], i) => `<button class="record closed" data-i="${i}"><b>${esc(k)}</b><span>${esc(v)}</span></button>`).join('')}
-    <p class="fine">카드를 눌러 하나씩 펼쳐 보세요.</p><button class="btn" id="nx" disabled>다음 장면으로</button>`);
+    <p class="fine">카드를 눌러 하나씩 펼쳐 봐요.</p><button class="btn" id="nx" disabled>다음 장면으로</button>`);
   fitFlow();
   on('.record', (b) => {
     open.add(b.dataset.i); b.classList.replace('closed', 'open'); world?.action('inspect');
@@ -493,7 +493,7 @@ function order(sc, head, body) {
   for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]]; }
   if (shuffled.every((v, i) => v === i)) shuffled.reverse();
   let pos = 0, mistakes = 0;
-  view(`${head}${body}<p class="fine">먼저 할 일부터 차례로 눌러 보세요.</p>
+  view(`${head}${body}<p class="fine">먼저 할 일부터 차례로 눌러 봐요.</p>
     ${shuffled.map((i) => `<button class="choice" data-i="${i}"><span class="n">?</span><span>${esc(sc.steps[i])}</span></button>`).join('')}<div id="out"></div>`);
   fitPick();
   on('.choice', (b) => {
@@ -593,8 +593,8 @@ function leaving(sc, head, body) {
   const late = S.delay;
   if (late > 0) {
     view(`${head}${body}<div class="bubble">오늘 일이 계획보다 <b class="jua">${late}분</b> 밀렸어요. 아직 마치지 못한 기록과 일이 남아 있어요.</div>
-      <button class="choice" id="stay"><span class="n">1</span><span>남아서 마무리하고 퇴근한다<br><small class="fine">연장 근무 ${late}분 · 시급의 1.5배를 받아요 · 에너지가 줄어요</small></span></button>
-      <button class="choice" id="go"><span class="n">2</span><span>확인한 것만 다음 근무자에게 넘기고 정시에 퇴근한다<br><small class="fine">인계가 정확했다면 동료가 이어받기 쉬워요</small></span></button>`);
+      <button class="choice" id="stay"><span class="n">1</span><span>남아서 마무리하고 퇴근하기<br><small class="fine">연장 근무 ${late}분 · 시급의 1.5배를 받아요 · 에너지가 줄어요</small></span></button>
+      <button class="choice" id="go"><span class="n">2</span><span>확인한 것만 다음 근무자에게 넘기고 제시간에 퇴근하기<br><small class="fine">인계가 정확했다면 동료가 이어받기 쉬워요</small></span></button>`);
   } else {
     view(`${head}${body}<div class="bubble">오늘 일은 제시간에 끝났어요. 남은 기록을 다음 근무자에게 넘겨요.</div><button class="btn" id="go">사복으로 갈아입고 퇴근하기</button>`);
   }
@@ -642,7 +642,7 @@ function reflect() {
       else if (k === like) like = null; else hard = k;
       paint();
     }));
-    $('#ask').textContent = like === null ? '먼저, 오늘 가장 끌렸던 순간을 눌러 보세요. 💛' : hard === null ? '이번엔 가장 버거웠던 순간을 눌러 보세요. 🪨' : '다른 순간을 눌러 바꿀 수도 있어요.';
+    $('#ask').textContent = like === null ? '먼저, 오늘 가장 끌렸던 순간을 눌러 봐요. 💛' : hard === null ? '이번엔 가장 버거웠던 순간을 눌러 봐요. 🪨' : '다른 순간을 눌러 바꿀 수도 있어요.';
     const out = $('#meaning');
     if (like !== null && hard !== null) {
       const a = RIASEC[moments[like].type], b = RIASEC[moments[hard].type];
@@ -650,7 +650,7 @@ function reflect() {
         끌린 순간은 <b>${a.what}</b>이었어요. 흥미 유형으로 치면 <b>${a.name}</b> 쪽의 일이에요.<br>
         버거웠던 순간은 <b>${b.what}</b>이었어요(${b.name} 쪽).<br>
         ${moments[like].type === moments[hard].type ? '같은 종류의 일이 끌리기도, 버겁기도 했네요. 어떤 조건에서 달랐는지 떠올려 봐요.' : '이 직업의 하루에는 둘 다 들어 있어요. 끌림이 버거움보다 클지 생각해 봐요.'}
-        <span class="fine" style="display:block">순간 하나로 나를 정할 수는 없어요. 여러 직업의 하루를 보내 보고, 흥미검사 결과와도 견주어 보세요.</span></div>
+        <span class="fine" style="display:block">순간 하나로 나를 정할 수는 없어요. 여러 직업의 하루를 보내 보고, 흥미검사 결과와도 견주어 봐요.</span></div>
         <button class="btn" id="keep">출근 기록에 남기기</button>`;
       $('#keep').onclick = () => {
         const w = wageOf(J);

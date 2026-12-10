@@ -132,18 +132,18 @@ export function payslip(s, job, annual) {
 export function mood(s) {
   const g = s.g;
   let head;
-  if (g.energy < TIRED) head = { icon: '💤', name: '다 쓰고 돌아가는 퇴근길', line: '오늘 가진 힘을 거의 다 썼어. 이런 날이 이어지면 오래 일하기 어려워. 진짜 직업인들은 이럴 때 어떻게 쉴까?' };
+  if (g.energy < TIRED) head = { icon: '💤', name: '다 쓰고 돌아가는 퇴근길', line: '오늘 가진 에너지를 거의 다 썼어요. 이런 날이 이어지면 오래 일하기 어려워요. 진짜 직업인들은 이럴 때 어떻게 쉴까요?' };
   else {
     const top = ['care', 'team', 'energy'].sort((a, b) => g[b] - g[a])[0];
-    head = g[top] < 62 ? { icon: '🌀', name: '이것저것 챙기느라 바빴던 하루', line: '하나에 몰아주지 않고 고르게 나눴어. 그만큼 크게 빛난 순간도, 크게 어긋난 순간도 적었지.' } : {
-      care: { icon: '🫶', name: '사람 곁을 지킨 하루', line: '만난 사람이 안심하도록 시간을 더 썼어. 그 시간은 어딘가에서 빌려 온 것이기도 해.' },
-      team: { icon: '🤝', name: '팀과 호흡을 맞춘 하루', line: '혼자 다 하지 않고 동료와 나눠 맡았어. 일이 끊기지 않고 이어졌지.' },
-      energy: { icon: '🌿', name: '내 속도를 지킨 하루', line: '무리하지 않고 힘을 남겼어. 내일도 같은 자리에 서려면 꼭 필요한 일이야.' },
+    head = g[top] < 62 ? { icon: '🌀', name: '이것저것 챙기느라 바빴던 하루', line: '하나에 몰아주지 않고 고르게 나눴어요. 그만큼 크게 빛난 순간도, 크게 어긋난 순간도 적었어요.' } : {
+      care: { icon: '🫶', name: '사람 곁을 지킨 하루', line: '만난 사람이 안심하도록 시간을 더 썼어요. 그 시간은 다른 일에서 빌려 온 것이기도 해요.' },
+      team: { icon: '🤝', name: '팀과 호흡을 맞춘 하루', line: '혼자 다 하지 않고 동료와 나눠 맡았어요. 일이 끊기지 않고 이어졌어요.' },
+      energy: { icon: '🌿', name: '내 속도를 지킨 하루', line: '무리하지 않고 에너지를 남겼어요. 내일도 같은 자리에 서려면 꼭 필요한 일이에요.' },
     }[top];
   }
   const notes = [];
-  if (g.care < 40) notes.push('만난 사람은 조금 서운했을지도 몰라.');
-  if (g.team < 40) notes.push('동료가 내 몫까지 떠안은 순간이 있었어.');
-  if (g.energy < 40 && g.energy >= TIRED) notes.push('몸은 꽤 지쳤어.');
+  if (g.care < 40) notes.push('만난 사람은 조금 서운했을지도 몰라요.');
+  if (g.team < 40) notes.push('동료가 내 몫까지 떠안은 순간이 있었어요.');
+  if (g.energy < 40 && g.energy >= TIRED) notes.push('몸은 꽤 지쳤어요.');
   return { ...head, notes };
 }

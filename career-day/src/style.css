@@ -1,8 +1,8 @@
 :root {
   color-scheme: light only;
-  --paper: #f7f2e9; --card: #fffdf8; --ink: #263c52; --soft: #7a827f; --line: #e6ddcf;
-  --coral: #dc795e; --coral-d: #b85f47; --mint: #8fcfb6; --mint-d: #3f9d7d; --sun: #f2cf7a; --sky: #dcebf3;
-  --up: #2f8f6c; --down: #c9524a; --role: #dc795e;
+  --paper: #f7f2e9; --card: #fffdf8; --ink: #263c52; --soft: #6f7875; --line: #e6ddcf;
+  --coral: #bf5538; --coral-d: #9a442d; --place: #bf5538; --place-d: #9a442d; --mint: #8fcfb6; --mint-d: #3f9d7d; --sun: #f2cf7a; --sky: #dcebf3;
+  --up: #2f8f6c; --down: #c9524a; --role: #bf5538;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -68,7 +68,7 @@ h3 { font-size: 17px; margin: 18px 0 6px; color: var(--soft); }
 .speech small { display: block; color: var(--soft); font-size: 13px; margin-bottom: 2px; }
 .reply { background: #f3f8f6; border-radius: 16px; padding: 12px 15px; margin: 12px 0 6px; }
 button { font-size: 18px; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
-button:focus-visible { outline: 3px solid #589ac4; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--place); outline-offset: 2px; }
 h1:focus, h2:focus { outline: none; }
 .btn { display: block; width: 100%; padding: 14px 18px; border-radius: 18px; background: var(--coral); color: #fff; box-shadow: 0 5px 0 var(--coral-d); transition: transform .08s, box-shadow .08s; font-size: 20px; margin-top: 14px; }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--coral-d); }

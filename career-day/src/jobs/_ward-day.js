@@ -18,7 +18,7 @@ export function wardDay(job, p) {
     // 돌아보기의 순간으로 세지 않는다. 손으로 하는 장면이 넷이라, 순간을 여덟 안으로 모은다 (shared/README.md §2)
     { kind: 'records', at: at(0), place: job.room, todo: { label: '아침 인계 듣기', known: true }, title: p.recordsTitle || '먼저, 밤사이 이야기부터', body: '밤 근무 간호사에게 인계를 들어요. 카드를 한 장씩 펼쳐 봐요.', records: p.records },
     ...am(p.am),
-    { kind: 'choice', isBreak: true, at: at(half), place: 'lounge', todo: { label: '점심과 쉬는 시간', known: true }, title: '잠깐, 나도 숨을 고르기', body: `쉬는 시간 ${br}분. 내 힘을 돌보는 것도 하루의 일이에요.`,
+    { kind: 'choice', isBreak: true, at: at(half), place: 'lounge', todo: { label: '점심과 쉬는 시간', known: true }, title: '잠깐, 나도 숨을 고르기', body: `쉬는 시간 ${br}분. 내 에너지를 돌보는 것도 하루의 일이에요.`,
       speaker: '동료', speech: '“먼저 쉬고 와요. 호출 벨은 제가 받을게요.”', fact: '근로기준법: 4시간 일하면 30분, 8시간 일하면 1시간 이상 쉬는 시간을 주어야 해요. 쉬는 시간에 일했다면 그건 일한 시간이에요.',
       options: [
         { label: '쉬는 시간을 다 쓰고 돌아가기', fx: { energy: 18 }, reply: '물 한 잔, 따뜻한 밥 한 그릇. 오후를 버틸 힘이 차올랐어요.', moment: '쉬는 시간을 지킨 순간' },

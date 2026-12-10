@@ -82,7 +82,7 @@ job.scenes = floorDay(job, {
         { label: '환자와 값을 또박또박 말하기', result: '“김새봄 님, 1958년 3월 14일생. 칼륨 6.8, 위급값이에요.”', act: 'talk' },
         { label: '되읽기를 듣고 기록 남기기', result: '“김새봄 님, 칼륨 6.8. 되읽었습니다.” 받은 사람과 시각을 기록에 적었어요.', act: 'write' },
       ] },
-    { kind: 'choice', atOff: 115, place: 'office', title: '오후의 재검', body: '외래에서 다시 전화가 왔어요. 새봄 님은 바로 치료를 시작했대요.',
+    { kind: 'choice', atOff: 115, place: 'office', title: '오후 재검을 부탁받았어요', body: '외래에서 다시 전화가 왔어요. 새봄 님은 바로 치료를 시작했대요.',
       notice: { via: '전화', text: '“신장내과 외래예요. 새봄 님 치료 시작했어요. 오후 2시 반에 칼륨을 다시 재요.”' },
       todo: { label: '외래의 재검 부탁', via: '전화' },
       speaker: '신장내과 외래 간호사', speech: '“그 재검 결과, 빨리 받을 수 있을까요?”',
