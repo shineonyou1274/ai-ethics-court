@@ -573,11 +573,17 @@ function fitClose() {
   const app = $('#app'), v = panel.querySelector('.view');
   app.classList.remove('closeTight'); app.style.removeProperty('--close');
   if (!v || !app.classList.contains('closeOn') || getComputedStyle(app).gridTemplateColumns.split(' ').length > 1) return;
-  const bar = () => (v.querySelector('#cuNow') || v.querySelector('.benchControls') || v.querySelector('#hands'))?.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+  // 화면이 나타나는 움직임(.view 가 아래에서 올라온다) 중에도 맞게 재도록, .view 안에서의 자리로 잰다
+  const bar = () => {
+    const e = v.querySelector('#cuNow') || v.querySelector('.benchControls') || v.querySelector('#hands'); if (!e) return 0;
+    const pr = panel.getBoundingClientRect(), top = pr.top + panel.clientTop + parseFloat(getComputedStyle(panel).paddingTop) - panel.scrollTop;
+    return top + (e.getBoundingClientRect().bottom - v.getBoundingClientRect().top) - pr.bottom;
+  };
   if (!(bar() > 0)) return;
   app.classList.add('closeTight');
-  // 그래도 지금 할 일 상자가 걸리면 3D 칸을 모자란 만큼만 줄인다 (56dvh → 48dvh 까지. 손 장면은 3D가 주인공이라 더 줄이지 않는다)
-  const b = bar(); if (b > 0) { app.style.setProperty('--close', `${Math.max(48, 56 - Math.ceil((b + 4) / (window.innerHeight / 100)))}dvh`); world?.resize(); }
+  // 그래도 지금 할 일 상자가 조금(화면 높이의 3% 안쪽) 걸리면 3D 칸을 그만큼만 줄인다. 손 장면은 3D가 주인공이라 더는 줄이지 않는다
+  // (3D 칸이 낮아지면 물건 사이가 좁아져 집기 어렵다). 많이 넘치면 위의 '손으로 하는 곳으로 내려 주기'가 맡는다
+  const b = bar(), vh = window.innerHeight / 100; if (b > 0 && b <= vh * 3) { app.style.setProperty('--close', `${56 - Math.ceil((b + 2) / vh)}dvh`); world?.resize(); }
 }
 
 function pick(sc, head, body) {
