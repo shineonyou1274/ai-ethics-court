@@ -1,106 +1,232 @@
+/* 온빛 항공우주 연구소 · 화면 틀
+   색과 글꼴, 큰 버튼(.wd-btn)과 위쪽 띠(.wd-hud)는 shared/design.css 를 그대로 써요.
+   여기에는 이 일터에만 있는 것(시험동, 손 장면, 조종석)과 화면 나누기만 둬요.
+   기준: shared/DESIGN.md 8절. */
+:root{--place:#5965ac;--place-d:#414b89}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--wd-paper);color:var(--wd-ink);font:16px/1.5 var(--wd-body);word-break:keep-all;overflow-wrap:anywhere}
 
-:root{--place:#5965ac;--place-d:#414b89}*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--wd-paper);color:var(--wd-ink);font:16px/1.5 var(--wd-body)}
-h1,h2,h3,button,.pay{font-family:var(--wd-title);font-weight:400}h1{font-size:34px;line-height:1.25}h2{font-size:24px;line-height:1.3;margin:10px 0}p{margin:12px 0}button{font-size:16px;min-height:44px;cursor:pointer;word-break:keep-all}button:disabled{opacity:.5;cursor:default}.wd-btn{margin:8px 0}button[aria-pressed=true]{background:var(--place);color:#fff}
-.scene-header{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--wd-paper)}.scene-header .wd-hud{position:static;padding:0;display:flex;flex-wrap:wrap;gap:4px}.stage-controls{display:flex;gap:6px;margin-left:auto}.stage-controls button{border:1px solid var(--wd-line);background:var(--wd-card);border-radius:20px;padding:6px 12px}#sceneLabel{font-size:13px}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) max(40%,400px)}#stage{position:relative;overflow:hidden;background:#dbe6ec}canvas{width:100%;height:100%;display:block;touch-action:none}#panel{min-height:0;overflow:auto;padding:16px 20px 32px;overscroll-behavior:contain}.radio{background:var(--wd-card);border-left:4px solid var(--place);padding:10px 12px;margin:0 0 12px;border-radius:8px}#speech{position:static;font-size:16px}.eyebrow{color:var(--place)}.fine,small{font-size:14px;color:var(--wd-soft)}a{color:var(--place)}
-#stations{position:absolute;inset:0;pointer-events:none}.station-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;max-width:45%;padding:6px 10px;min-height:36px;border:1px solid #9aaab5;border-radius:12px;background:#fffdf8ed;color:var(--wd-ink);font-size:14px;box-shadow:0 2px 5px #263c5222}.station-pin.current{border:2px solid #c99736;background:#fff3cf}
-.todo{margin-top:14px;border-top:1px solid var(--wd-line);padding-top:8px}.todo summary{cursor:pointer}.todo span{color:var(--wd-soft)}.todo span.done{color:#2f8f6c}.todo ol{padding-left:22px}.blueprint{display:flex;flex-direction:column;gap:18px;text-align:center;background:repeating-linear-gradient(0deg,#e6edf5 0 1px,#f3f7fa 1px 24px);border:2px solid #b4c8d6;border-radius:14px;padding:20px}.blueprint b{font-size:30px;color:var(--place)}.control-window{background:#dbe7eb;border:8px solid #8dabb8;padding:18px;border-radius:12px}.control-window strong{display:block;font-size:34px;text-align:center}.decision-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.decision-actions button{margin:0;min-height:64px}.trial-list article{padding:8px;border-bottom:1px solid var(--wd-line)}
-label{display:block;margin:10px 0}input[type=range]{width:100%;height:38px;accent-color:var(--place);touch-action:pan-y}output{float:right;font-family:var(--wd-title)}.pay{font-size:38px}table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:8px 4px;border-bottom:1px solid var(--wd-line)}.wd-moment{margin:8px 0}.wd-moment button{border:1px solid var(--wd-line);border-radius:8px;padding:8px;margin-right:6px;background:var(--wd-paper)}.wd-moment button[aria-pressed=true]{background:var(--place);color:#fff}
-.send-records{width:min(92vw,500px);max-height:90dvh;overflow:auto;background:var(--wd-card);color:var(--wd-ink);border:0;border-radius:20px;padding:24px;font:16px var(--wd-body)}.send-records::backdrop{background:#263c5288}.send-records input,.send-records textarea{width:100%;font:16px var(--wd-body);padding:10px}.send-records button{padding:10px;margin:8px;border:0;border-radius:10px;background:var(--place);color:white}
-@media(max-width:799px){main{grid-template-columns:1fr;grid-template-rows:42dvh minmax(0,1fr)}body.judging main{grid-template-rows:34dvh minmax(0,1fr)}body.expanded main{grid-template-rows:56dvh minmax(0,1fr)}.scene-header{gap:4px}.scene-header .wd-clock,.scene-header .wd-money{font-size:14px}#sceneLabel{display:none}#panel{padding:12px 16px 24px}h1{font-size:30px}.stage-controls button{font-size:14px;min-height:36px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.space-surface{position:absolute;inset:0}.space-surface canvas{width:100%;height:100%}.space-session #speech{display:none}.space-target{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;min-height:48px;padding:0;border:2px dashed #77b993;border-radius:50%;background:#fff5;color:#244d3a;font-size:26px;touch-action:none}.bolt-target{background:transparent;border:1px dashed #446e7866;width:56px;height:56px}
-.space-heading{display:flex;justify-content:space-between;gap:8px;font-size:14px;align-items:center;color:var(--place)}.space-heading button{padding:4px 10px;border:1px solid var(--wd-line);border-radius:20px;background:var(--wd-card)}.space-gear{display:flex;gap:8px;flex-wrap:wrap}.space-gear button{flex:1;padding:10px;border:1px solid var(--wd-line);border-radius:12px}.space-actions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--wd-paper);padding:8px 0;z-index:4}.space-actions button{flex:1;font-size:16px;word-break:keep-all}.space-results{overflow:auto}.space-results th,.space-results td{font-size:14px;white-space:nowrap}
-.flight-controls{display:grid;grid-template-columns:108px 1fr;gap:12px;align-items:center}#joystickSpace{width:100px;height:100px;border:2px solid var(--wd-line);border-radius:50%;position:relative;background:radial-gradient(circle,#cbd7db,#eef0eb);touch-action:none}#stickKnob{width:42px;height:42px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--place);box-shadow:0 3px 0 #303b6c}.flight-controls label{margin:0}.flight-controls input{height:32px}#brakeSpace{width:100%;background:#2f6b55;color:white;border:0;border-radius:10px;min-height:44px;touch-action:none}#flightStats{font-family:var(--wd-title);font-size:16px;margin:8px 0}.nudge-controls{display:flex;gap:6px;margin:8px 0}.nudge-controls button{flex:1;min-height:44px;border:1px solid var(--wd-line);border-radius:8px;background:var(--wd-card)}.space-session #panel{padding-bottom:16px}.space-session #panel h2{font-size:23px;margin:8px 0}.space-session #panel p{margin:8px 0}.space-session input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
-@media(max-width:799px){.space-session main{grid-template-rows:38dvh minmax(0,1fr)}.space-session .scene-header .stage-controls{display:none}.space-session #panel{padding:8px 16px 18px}.space-actions .wd-btn{margin:0}.space-session #panel h2{font-size:21px}.space-session #panel>details{margin-bottom:8px}}
-@media(max-width:799px) and (max-height:620px){.space-session main{grid-template-rows:minmax(180px,32dvh) minmax(0,1fr)}.space-heading{font-size:14px}.flight-controls{grid-template-columns:84px 1fr;gap:8px}#joystickSpace{width:80px;height:80px}#flightStats{margin:4px 0}.space-session #panel p{margin:4px 0}.space-session .nudge-controls{margin:4px 0}}
-body[data-space-phase=flight] #flightStats{white-space:pre-line;line-height:1.3;margin:4px 0}body[data-space-phase=flight] #spaceHint{line-height:1.3;margin:4px 0}body[data-space-phase=flight] .nudge-controls{display:grid;grid-template-columns:repeat(2,44px);gap:2px;margin:0}body[data-space-phase=flight] .nudge-controls button{padding:0}body[data-space-phase=flight] .space-actions{margin-top:6px}body[data-space-phase=flight] .space-actions button{border:1px solid var(--wd-line);border-radius:12px;min-height:44px;margin:0;padding:8px;background:var(--wd-card);color:var(--wd-ink)}body[data-space-phase=flight] .space-actions #stopSpace{background:var(--place);color:#fff}
+/* ── 화면 나누기: 넓으면 왼쪽 3D · 오른쪽 할 일, 세로 폰이면 위 3D · 아래 할 일 ── */
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) min(50%,max(40%,400px))}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#dbe6ec}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--wd-paper)}
+/* 내용은 스크롤되고, 주 버튼 한 줄(.foot)은 늘 보여요. 더 읽을 것이 있으면 위아래에 옅은 그림자가 생겨요. */
+#panel>.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 18px;scroll-padding:12px;
+ background:linear-gradient(var(--wd-paper) 40%,#f7f2e900) top/100% 28px no-repeat local,linear-gradient(#f7f2e900,var(--wd-paper) 60%) bottom/100% 28px no-repeat local,
+  radial-gradient(farthest-side at 50% 0,#263c5238,#263c5200) top/100% 9px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#263c5238,#263c5200) bottom/100% 9px no-repeat scroll,var(--wd-paper)}
+#panel>.foot{flex:none;padding:8px 20px 14px;border-top:1px solid var(--wd-line)}
+.foot .wd-btn{margin:0}
 
-/* Dedicated content and action rows: buttons never cover editable controls or results. */
-body:is([data-space-phase=design],[data-space-phase=result],[data-space-phase=inspect]) #panel{display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
-.space-content{min-height:0;overflow-y:auto;flex:1;scroll-padding:8px}
-body:is([data-space-phase=design],[data-space-phase=result],[data-space-phase=inspect]) .space-actions{position:static;flex:none;margin:0;padding:6px 0 0}
-.ship-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ship-settings label{line-height:1.3}.ship-settings output{margin-left:4px}
-.ship-assist{display:flex;align-items:center;gap:8px;min-height:32px}
-.space-result{padding:6px 0;border-bottom:1px solid var(--wd-line);font-size:14px;line-height:1.4}.space-result b,.space-result span{display:block}.space-result details{font-size:14px}
-body[data-space-phase=result] .space-actions{display:block}body[data-space-phase=result] .space-actions>div{display:flex;gap:8px}
-#spaceReason{font-size:16px;line-height:1.35}#spaceDelay{font-size:16px;line-height:1.35}
-@media(max-width:799px){body:is([data-space-phase=design],[data-space-phase=result],[data-space-phase=inspect]) main{grid-template-rows:minmax(140px,26dvh) minmax(0,1fr)}body:is([data-space-phase=design],[data-space-phase=result],[data-space-phase=inspect]) #panel h2{font-size:20px;margin:4px 0}.space-content .space-heading{line-height:1.3}.ship-settings input{margin:0;height:38px}.space-session #panel #spaceReason{margin:2px 0 6px}}
+/* ── 글자 ── */
+h1,h2,h3,.pay{font-family:var(--wd-title);font-weight:400;margin:0}
+h1{font-size:32px;line-height:1.25;margin:2px 0 8px}
+h2{font-size:24px;line-height:1.3;margin:2px 0 10px}
+h3{font-size:18px;line-height:1.35;margin:16px 0 8px}
+p{margin:10px 0}
+a{color:var(--place-d)}
+.eyebrow{margin:0 0 2px;color:var(--place-d);font:15px/1.4 var(--wd-title)}
+.lead{margin:0 0 12px}
+.fine,small{font-size:14px;color:var(--wd-soft)}
+.fine{display:block;margin:10px 0}
+.radio{margin:0 0 12px;padding:10px 12px;background:var(--wd-card);border-left:4px solid var(--place);border-radius:10px}
+.wallet{margin:14px 0 8px}
+.home{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.wd-card{margin:12px 0}
+.wd-card ul{margin:6px 0;padding-left:20px}
+.wd-card p{margin:8px 0 4px}
+.card-title{font:400 17px var(--wd-title)}
 
-@media(max-width:799px){body[data-space-phase=result] main{grid-template-rows:140px minmax(0,1fr)}}
-body[data-space-phase=result] .space-actions button{min-height:44px;margin:0;padding:6px;border-radius:12px;border:1px solid var(--wd-line)}
+/* ── 버튼 (8-1): 큰 버튼 .wd-btn, 보조 .wd-btn.ghost, 작은 도구 버튼 .mini ── */
+button{font-family:inherit;color:var(--wd-ink);cursor:pointer;touch-action:manipulation;word-break:keep-all}
+button:disabled{cursor:default}
+.wd-btn{min-height:52px;line-height:1.25;margin:8px 0}
+.wd-btn.ghost{line-height:1.3}
+.wd-btn.mini{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;margin:6px 6px 0 0;padding:8px 14px;border-radius:14px;font-size:16px;box-shadow:0 3px 0 var(--wd-line)}
+.wd-btn.mini:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wd-line)}
+:is(button,a,summary,input,textarea,select):focus-visible{outline:3px solid var(--place);outline-offset:2px}
 
-.space-result,.space-result details{font-size:16px}.space-actions{flex-wrap:wrap}#returnHall{min-height:44px;padding:6px 10px;border:1px solid var(--wd-line);border-radius:12px;background:var(--wd-card);color:var(--wd-ink)}
+/* 접었다 펴는 줄: 누르는 곳 44px */
+details{margin:6px 0}
+summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;color:var(--place-d)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
 
-/* Keep the active view toggle legible after the general control background. */
-.stage-controls button[aria-pressed="true"]{background:var(--place);color:#fff;border-color:var(--place)}
+/* 판단 보기: 번호 붙은 카드. 어느 것도 주 버튼처럼 칠하지 않아요. */
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:8px 0 0;padding:10px 14px;text-align:left;background:var(--wd-card);border:2px solid var(--wd-line);border-radius:18px;box-shadow:0 4px 0 var(--wd-line);font:17px/1.4 var(--wd-body);transition:transform .08s,box-shadow .08s}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wd-line)}
+.choice .n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffe9a8;font:16px var(--wd-title)}
+.choice small{display:block}
+.choice+.lead,.choice+details,.choice+.wd-btn{margin-top:14px}
 
-#groundTag{position:absolute;top:8px;left:10px;z-index:8;pointer-events:none;background:#fffdf8ed;color:#263c52;border:1px solid #b4c8d6;border-radius:12px;padding:3px 10px;font-size:16px;line-height:1.4}
+/* 칩: 결과와 밀린 시간 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-block;padding:2px 11px;background:#fff;border:2px solid var(--wd-line);border-radius:999px;font-size:15px;line-height:1.5}
+.chip.time{background:#f1eefa;border-color:#e1dbf1}
+.chip.good{background:var(--wd-good-bg);border-color:var(--wd-good-line)}
 
-.station-pin{transform:translate(-50%,-100%);padding:4px 8px;min-height:34px;font-size:14px;max-width:42%}
+/* 하루 할 일 */
+.todo{margin-top:10px;border-top:1px solid var(--wd-line)}
+.todo .dots{display:inline-flex;gap:4px}
+.todo .dots i{width:11px;height:11px;border-radius:50%;border:2px solid #c9bfae;background:#fff}
+.todo .dots i.done{background:var(--wd-up);border-color:var(--wd-up)}
+.todo .dots i.cur{border-color:var(--place);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--place)}
+.todo ol{margin:0 0 8px;padding-left:24px}
+.todo li.done{color:var(--wd-up)}
 
-@media(max-width:799px){body:is([data-space-phase=suit],[data-space-phase=inspect],[data-space-phase=flight]) main{grid-template-rows:56dvh minmax(0,1fr)}}
+/* ── 위쪽 띠 (8-2): 3D 위 왼쪽에 겹쳐요 ── */
+#clock i,#clock em{font-style:normal}
+#clock small{color:#ffd9a8;font-size:13px}
+#money{line-height:1.45}
+#groundTag,#flatNote{position:absolute;left:10px;z-index:4;pointer-events:none;padding:2px 10px;border-radius:999px;background:#fffdf8f0;border:1px solid #b4c8d6;font-size:14px;line-height:1.5}
+#groundTag{bottom:10px}
+#flatNote{bottom:44px;margin:0;border-color:var(--wd-coin-line);background:var(--wd-coin)}
+.space-session :is(#groundTag,#flatNote,.stage-controls,#stations,#meTag),.ending :is(.stage-controls,#flatNote){display:none}
+.stage-controls{position:absolute;right:10px;bottom:10px;z-index:6;display:flex;gap:6px}
+.stage-controls button{min-height:44px;padding:6px 14px;border:2px solid var(--wd-line);border-radius:999px;background:var(--wd-card);box-shadow:0 3px 0 var(--wd-line);font:16px var(--wd-title)}
+#expand{display:none;width:44px;padding:0;font-size:22px;line-height:1}
+#expand[aria-pressed=true]{background:var(--place);border-color:var(--place);color:#fff;box-shadow:0 3px 0 var(--place-d)}
 
-@media(max-width:799px){body[data-space-phase=drawing] main{grid-template-rows:56dvh minmax(0,1fr)}}
-.drawing-target{font-size:16px;width:36px;height:36px;min-height:36px;background:#fffdf8;border:1px solid #657f92}.drawing-target[aria-pressed=true]{background:#b04f42;color:white}
+/* ── 시험동: 장소 표시와 "나" ── */
+#stations{position:absolute;inset:0;pointer-events:none}
+.station-pin{position:absolute;isolation:isolate;pointer-events:auto;min-width:44px;min-height:44px;max-width:150px;padding:4px 9px;text-align:left;border:2px solid #c3ccd2;border-radius:12px;background:#fffdf8f5;box-shadow:0 2px 5px #263c5226;font:15px/1.25 var(--wd-body)}
+.station-pin.current{border-color:#c99736;background:#fff3cf;font-family:var(--wd-title);font-size:16px}
+.station-pin::after{content:"";position:absolute;z-index:-1;left:var(--lead-x,50%);top:100%;width:var(--lead-length,0);height:2px;background:#6b7f8c;transform-origin:0 0;transform:rotate(var(--lead-angle,90deg));pointer-events:none}
+.station-pin span{display:block}
+.station-call{font:13px/1.3 var(--wd-body);color:#6b4f14}
+#meTag{position:absolute;z-index:3;transform:translate(-50%,-100%);pointer-events:none;padding:0 8px;border-radius:999px;background:var(--wd-ink);color:#fff;font:13px/1.5 var(--wd-title)}
+.flat #meTag{margin-top:-14px}
 
-.bolt-target{font-size:16px;color:#fff;text-shadow:0 1px 3px #14223b;line-height:1}
-
-@media(max-width:799px){body[data-space-phase=sensor] main{grid-template-rows:56dvh minmax(0,1fr)}}
-.sensor-port{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;display:grid;place-items:center;border:3px solid #3f806b;border-radius:50%;background:#e7f2e9aa;color:#244d3a;font-size:18px;pointer-events:none}.sensor-port.filled{background:#3f806b;color:white}.sensor-chip{position:absolute;bottom:10px;width:calc(33.333% - 4px);margin:0 2px;padding:8px 4px;min-height:48px;border:2px solid #657f92;border-radius:10px;background:#fffdf8;color:#263c52;font-size:16px;touch-action:none;z-index:2}.sensor-chip.dragging{z-index:5;box-shadow:0 4px 12px #263c5244}
-
-@media(max-width:799px){body[data-space-phase=control] main{grid-template-rows:56dvh minmax(0,1fr)}}
-
-.station-call{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#fff3cf;border:1px solid #b28b3a;border-radius:9px;padding:2px 7px;font-size:14px;white-space:nowrap;box-shadow:0 2px 6px #263c5222;pointer-events:none}.station-call::after{content:"";position:absolute;top:100%;left:45%;border:4px solid transparent;border-top-color:#b28b3a}
-
-.trial-comparison{table-layout:fixed;width:100%;font-size:16px}.trial-comparison caption{text-align:left;font-family:var(--wd-title);padding:10px 0}.trial-comparison th,.trial-comparison td{font-size:16px;overflow-wrap:anywhere;text-align:left}.trial-comparison th:first-child{width:38%}
-
-/* Small phones: actions stay in normal flow, so no floating footer covers a control. */
-.space-actions{position:static;flex-wrap:wrap}.space-actions button{min-width:100px}.space-content{scroll-padding:12px;min-height:96px}
-.scene-header .wd-hud{flex-wrap:nowrap;white-space:nowrap;max-width:100%}.scene-header .wd-clock,.scene-header .wd-money{white-space:nowrap;flex-shrink:0}
-.stage-controls button,.station-pin,.space-heading button,.space-gear button,.nudge-controls button{font-size:16px}
-@media(max-width:799px){.scene-header{padding:6px 8px}.scene-header .wd-hud{gap:3px}.scene-header .wd-clock,.scene-header .wd-money{font-size:14px;padding:4px 8px}#panel{scroll-padding:12px}.space-session #panel{padding:8px 12px 20px}body:is([data-space-phase=design],[data-space-phase=result],[data-space-phase=inspect]) #panel{overflow-y:auto}.space-content{flex:1 0 auto;overflow:visible}.station-pin{max-width:46%;padding:4px 6px}.station-call{font-size:14px}}
-
-/* Keep hall calls inside the scene; the location badge stays clear of station names. */
-body:not(.space-session) #groundTag{top:auto;bottom:8px}
-
-/* Labels occupy free space rather than sitting on the model or the person. */
-.station-pin{transform:none;max-width:145px;min-height:34px;padding:3px 7px;font-size:16px;line-height:1.25;isolation:isolate}
-.station-pin::after{content:"";position:absolute;left:50%;top:100%;height:1px;width:var(--lead-length);transform-origin:0 0;transform:rotate(var(--lead-angle));background:#718995;pointer-events:none;z-index:-1}
-.station-call{display:block;position:static;transform:none;border:0;box-shadow:none;padding:0;background:none;font-size:14px;line-height:1.2;color:#795b20}.station-call::after{content:none}
-
-/* Touch targets are attached to the actual bench parts, with their names below. */
-.bolt-target{width:44px;height:44px;min-height:44px;border:1px dashed #637d8977;background:#263c5218}
-.sensor-port{background:transparent;border:2px dashed #3f806b;width:48px;height:48px}.sensor-port.filled{background:transparent;border-color:#2e6b55}
-.sensor-chip{bottom:auto;width:100px;max-width:31%;min-height:36px;padding:4px 2px;margin:0;transform:translate(-50%,0);font-size:16px;background:#fffdf8ed}.sensor-chip.dragging{background:#fffdf8b8}
-
-/* A horizontal control-room window; no camera rotation on portrait devices. */
-body[data-space-phase=control] #stage{display:flex;align-items:center}
-body[data-space-phase=control] .space-surface{position:relative;inset:auto;width:100%;aspect-ratio:1.6;height:auto;max-height:100%}
-@media(max-width:799px){body[data-space-phase=control] main{grid-template-rows:clamp(180px,62.5vw,300px) minmax(0,1fr)}}
-body[data-space-phase=result] #panel{overflow-y:auto}
-body[data-space-phase=result] .space-content{flex:0 0 auto;min-height:0;overflow:visible}
-
-.sensor-port{transform:translate(-50%,-50%) scaleY(.68)}
-
-/* Pick up the visible 3D sensor itself; the caption sits underneath the hit area. */
-.sensor-chip{height:76px;min-height:76px;border:0;background:transparent;display:flex;align-items:flex-end;padding:0;box-shadow:none}.sensor-chip.dragging{background:transparent;box-shadow:none}
-.sensor-name{display:block;width:100%;border:1px solid #657f92;border-radius:9px;padding:4px 2px;background:#fffdf8ed;line-height:1.25}
-@media(max-width:799px) and (max-height:620px){
- body.judging main{grid-template-rows:28dvh minmax(0,1fr)}
- .judging #panel{padding:8px 12px 20px}
- .judging .decision-radio summary{cursor:pointer;line-height:30px}
- .judging #panel .eyebrow,.judging #panel h2{margin:4px 0}
- .judging .decision-actions button{min-height:48px}
-}
-
-.station-pin,.drawing-target{min-height:44px;min-width:44px}
-.space-gear button{touch-action:none}
+/* ── 손 장면 (8-5): 지금 할 일 + 진행, 밀린 시간 칩, 주 버튼 하나 ── */
+.space-surface{position:absolute;inset:0}
+.todo-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.todo-row .todo-now{flex:1;margin:0}
+.todo-now{display:flex;align-items:baseline;gap:8px;min-height:40px;margin:6px 0;padding:7px 14px;background:var(--wd-card);border:2px solid var(--wd-line);border-radius:14px}
+.todo-now b{flex:1;min-width:0;font:400 17px/1.3 var(--wd-title)}
+.todo-now small{flex:none;font:17px var(--wd-title);color:var(--wd-up);font-variant-numeric:tabular-nums}
+.todo-now.all{background:var(--wd-good-bg);border-color:var(--wd-good-line)}
+.todo-now.all b{color:#1f6f52}
+#spaceHint,#drawingHint,#sensorHint{min-height:3em;margin:6px 0;line-height:1.45}
+.scene-tools{display:flex;flex-wrap:wrap;margin-top:4px}
+.space-gear{display:flex;gap:8px;margin:6px 0 10px}
+.space-gear .wd-btn{flex:1;margin:0;padding:10px 4px;min-height:48px;touch-action:none}
+.space-gear .wd-btn[aria-pressed=true]{border-color:var(--place);box-shadow:0 5px 0 var(--place);background:#eef0fb}
+.space-gear .wd-btn:disabled{opacity:1;background:var(--wd-good-bg);border-color:var(--wd-good-line);box-shadow:none;color:#1f6f52}
+.space-target{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;padding:0;border:2px dashed #77b993;border-radius:50%;background:#fff5;color:#244d3a;font-size:26px;touch-action:none}
 .gear-in-hand{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-50%);font-size:36px}
-.bolt-target.turning::before,.bolt-target.turning::after{content:'';position:absolute;pointer-events:none;left:50%;top:50%}
+.bolt-target{width:44px;height:44px;border:1px dashed #637d8977;background:#263c5218;color:#fff;font:16px/1 var(--wd-title);text-shadow:0 1px 3px #14223b}
+.bolt-target.turning::before,.bolt-target.turning::after{content:"";position:absolute;pointer-events:none;left:50%;top:50%}
 .bolt-target.turning::before{width:15px;height:15px;border:4px solid #dce7eb;border-radius:38%;box-shadow:0 0 0 2px #41566b;transform:translate(-50%,-50%) rotate(var(--tool-angle,0rad))}
 .bolt-target.turning::after{width:32px;height:9px;border:1px solid #41566b;border-radius:5px;background:linear-gradient(to right,#aebfc6 45%,#38586c 45%,#63859a);transform-origin:0 50%;transform:translateY(-50%) rotate(var(--tool-angle,0rad)) translateX(8px)}
-@media(max-width:799px){body[data-space-phase=result] main{grid-template-rows:38dvh minmax(0,1fr)}}
-@media(max-width:360px){body.judging main{grid-template-rows:34dvh minmax(0,1fr)}}
-@media(max-width:799px) and (max-height:620px){body[data-space-phase=result] main{grid-template-rows:30dvh minmax(0,1fr)}}
+.drawing-target{width:44px;height:44px;background:#fffdf8;border:2px solid #657f92;font:17px var(--wd-title)}
+.drawing-target[aria-pressed=true]{background:#b04f42;border-color:#8f3b2c;color:#fff}
+.sensor-port{position:absolute;transform:translate(-50%,-50%) scaleY(.68);width:48px;height:48px;border:2px dashed #3f806b;border-radius:50%;pointer-events:none}
+.sensor-port.filled{border-color:#2e6b55;border-style:solid}
+/* 3D 센서 자체를 집어요. 이름표는 누르는 곳 아래쪽에 붙어 있어요. */
+.sensor-chip{position:absolute;z-index:2;transform:translate(-50%,0);display:flex;align-items:flex-end;width:100px;max-width:31%;height:76px;padding:0;border:0;background:transparent;font:15px var(--wd-body);touch-action:none}
+.sensor-chip.dragging{z-index:5}
+.sensor-name{display:block;width:100%;padding:4px 2px;border:2px solid #657f92;border-radius:10px;background:#fffdf8f0;line-height:1.25}
+.sensor-chip:disabled .sensor-name{border-color:var(--wd-good-line);background:var(--wd-good-bg);color:#1f6f52}
+
+/* 조종석: 설정과 조종 */
+label{display:block}
+output{float:right;font-family:var(--wd-title)}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--place);touch-action:pan-y}
+.ship-settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 0}
+.ship-assist{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+.ship-assist input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--place)}
+#flightStats{margin:0 0 2px;font:16px/1.35 var(--wd-title);white-space:pre-line;font-variant-numeric:tabular-nums}
+.flight-controls{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:6px 0}
+#joystickSpace{position:relative;width:100px;height:100px;border:2px solid var(--wd-line);border-radius:50%;background:radial-gradient(circle,#cbd7db,#eef0eb);touch-action:none}
+#stickKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);border-radius:50%;background:var(--place);box-shadow:0 3px 0 #303b6c}
+.nudge-controls{display:grid;grid-template-columns:repeat(2,48px);gap:4px}
+.nudge-controls button{min-height:48px;padding:0;border:2px solid var(--wd-line);border-radius:12px;background:var(--wd-card);font-size:20px}
+#brakeSpace{width:100%;min-height:48px;margin-top:4px;padding:8px;border:0;border-radius:14px;background:#2f6b55;box-shadow:0 3px 0 #214b3c;color:#fff;font:17px var(--wd-title);touch-action:none}
+#brakeSpace:active{transform:translateY(2px);box-shadow:0 1px 0 #214b3c}
+.space-result{padding:8px 0;border-bottom:1px solid var(--wd-line);line-height:1.4}
+.space-result b{display:block;font:400 16px/1.4 var(--wd-title)}
+.space-result span{display:block}
+.space-result details{margin:0}
+#spaceReason{margin:6px 0}
+table{width:100%;border-collapse:collapse}
+.trial-comparison{table-layout:fixed}
+.trial-comparison caption{padding:8px 0;text-align:left;font-family:var(--wd-title)}
+.trial-comparison :is(th,td){padding:7px 4px;border-bottom:1px solid var(--wd-line);text-align:left;font-weight:400}
+.trial-comparison th:first-child{width:38%}
+
+/* 관제 창: 가로로 긴 창 하나 */
+body[data-space-phase=control] #stage{display:flex;align-items:center;background:#172b42}
+body[data-space-phase=control] .space-surface{position:relative;inset:auto;width:100%;aspect-ratio:1.6;height:auto;max-height:100%}
+
+/* ── 퇴근 뒤 (8-3) ── */
+.pay{font-size:40px;line-height:1.2;margin:4px 0}
+.pay small{display:block;font:14px var(--wd-body)}
+.pay-note{padding:10px 14px;background:var(--wd-coin);border:2px solid var(--wd-coin-line);border-radius:14px}
+.wd-slip td{vertical-align:baseline}
+.wd-slip td:last-child{white-space:nowrap;padding-left:8px}
+.wd-slip .sum td{border-top:2px dashed var(--wd-line)}
+.fact{margin:12px 0;padding:12px 14px;border-radius:14px;background:#eef3fb}
+.fact>b:first-child{display:block;margin-bottom:4px;font:400 17px var(--wd-title);color:var(--place-d)}
+.fact .fine{margin:8px 0 0}
+.badge{text-align:center}
+.badge .big{display:block;font-size:44px;line-height:1.2}
+.badge>b{display:block;font:400 20px/1.35 var(--wd-title)}
+.badge h2{margin:4px 0}
+.wd-moment{display:block;width:100%;min-height:48px;line-height:1.4}
+#status:empty{display:none}
+p#status{color:var(--wd-down)}
+
+/* ── 선생님께 보내기 (send-records.mjs 는 박물관과 같은 파일) ── */
+.send-records{width:min(92vw,500px);max-height:90dvh;overflow:auto;padding:22px 20px 0;border:0;border-radius:20px;background:var(--wd-card);color:var(--wd-ink);font:16px/1.5 var(--wd-body)}
+.send-records::backdrop{background:#263c5288}
+.send-records h2{font-size:22px}
+.send-records label{margin-top:8px;font-family:var(--wd-title)}
+.send-records :is(input,textarea){width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--wd-line);border-radius:12px;font:16px var(--wd-body);color:var(--wd-ink)}
+.send-records textarea{height:7em}
+.send-records button{display:block;width:100%;min-height:52px;margin:10px 0;padding:10px 16px;border:0;border-radius:var(--wd-r);background:var(--place);box-shadow:0 5px 0 var(--place-d);color:#fff;font:20px var(--wd-title)}
+/* 돌아가기는 코드가 길어져도 늘 보여요 */
+.send-records #closeSend{position:sticky;bottom:16px;margin:22px 0 16px;background:#fff;border:2px solid var(--wd-line);box-shadow:0 0 0 16px var(--wd-card);color:var(--wd-ink);font-size:17px}
+
+/* ── 세로 폰: 위 3D · 아래 할 일. 주 버튼은 390×844, 375×667, 320×568 에서 스크롤 없이 보여요. ── */
+@media(max-width:799px) and (orientation:portrait){
+ main{grid-template-columns:1fr;grid-template-rows:42dvh minmax(0,1fr)}
+ body.expanded:not(.space-session,.ending,.judging) main{grid-template-rows:58dvh minmax(0,1fr)}
+ body.judging main{grid-template-rows:30dvh minmax(0,1fr)}
+ body.ending main{grid-template-rows:clamp(96px,17dvh,150px) minmax(0,1fr)}
+ /* 손 장면은 아래 칸 높이를 정해 두고 나머지를 3D에 줘요. 장면 도중에 3D 크기가 바뀌지 않아요. */
+ body.space-session main{grid-template-rows:minmax(0,1fr) clamp(320px,46dvh,420px)}
+ body[data-space-phase=flight] main{grid-template-rows:minmax(0,1fr) clamp(340px,50dvh,440px)}
+ body:is([data-space-phase=design],[data-space-phase=result]) main{grid-template-rows:minmax(0,1fr) clamp(380px,66dvh,600px)}
+ body[data-space-phase=control] main{grid-template-rows:clamp(180px,62.5vw,300px) minmax(0,1fr)}
+ #expand{display:block}
+ #panel>.scroll{padding:10px 14px 12px}
+ #panel>.foot{padding:6px 14px 12px}
+ .foot .wd-btn{padding:11px 14px}
+ h1{font-size:30px}
+ h2{font-size:21px;margin:2px 0 8px}
+ .radio{padding:8px 12px;margin-bottom:10px}
+ .wd-hud{inset:8px 8px auto 8px}
+ .wd-clock{font-size:13px;padding:3px 10px}
+ .wd-money{font-size:13.5px}
+ #clock small{font-size:13px}
+ .choice{font-size:16.5px;padding:8px 12px}
+ .choice .n{width:28px;height:28px}
+ #joystickSpace{width:92px;height:92px}
+}
+/* 아주 좁은 폰: 시계를 두 줄로 쌓아 띠가 한 줄에 들어가게 해요 (직업 이름 / 시각 · 밀린 시간) */
+@media(max-width:360px){
+ #clock{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:6px;padding:2px 10px 3px;border-radius:14px;line-height:1.2}
+ #clock i{grid-column:1/-1}
+ #clock em{display:none}
+ #clock small{margin-left:0}
+ .wd-hud{align-items:flex-start}
+ .station-pin{font-size:14px;padding:3px 7px;max-width:132px}
+ .station-pin.current{font-size:15px}
+ .stage-controls button{padding:6px 10px;font-size:15px}
+ .sensor-chip{width:72px;font-size:13px}
+ .sensor-name{padding:3px 1px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
