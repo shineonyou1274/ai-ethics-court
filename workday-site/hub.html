@@ -20,7 +20,7 @@
   .eyebrow { color: var(--coral-d); font-family: "Jua", sans-serif; margin: 0; font-size: 15px; }
   h1 { font-size: 36px; line-height: 1.15; margin: 4px 0 8px; }
   .lead { color: var(--soft); margin: 0 0 20px; }
-  /* 일터 고르기: 큰 타일 네 개 */
+  /* 일터 고르기: 큰 타일 여섯 개 */
   .places { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .place { --c: var(--coral); --cd: var(--coral-d); --bg: #fbeee8; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 16px 14px 14px; box-shadow: 0 5px 0 var(--line); transition: transform .08s, box-shadow .08s, border-color .15s; }
   .place:hover { border-color: var(--c); }
@@ -72,7 +72,7 @@
   <div class="places">
     <a class="place" href="career-day/#hospital"><span class="icon" aria-hidden="true">🏥</span><b>모아 병원</b><small>의사 등 여덟 직업</small><span class="go">출근 →</span></a>
     <a class="place fire" href="career-day/#fire-station"><span class="icon" aria-hidden="true">🚒</span><b>다솜 소방서</b><small>소방관</small><span class="go">출근 →</span></a>
-    <a class="place cafe" href="barista-day/"><span class="icon" aria-hidden="true">☕</span><b>한 잔의 하루</b><small>카페 바리스타</small><span class="go">출근 →</span></a>
+    <a class="place cafe" href="barista-day/"><span class="icon" aria-hidden="true">☕</span><b>카페 한 잔의 하루</b><small>바리스타</small><span class="go">출근 →</span></a>
     <a class="place aero" href="aerospace-day/"><span class="icon" aria-hidden="true">🚀</span><b>온빛 항공우주 연구소</b><small>항공우주공학기술자</small><span class="go">출근 →</span></a>
     <a class="place museum" href="museum-day/"><span class="icon" aria-hidden="true">🏺</span><b>누리 역사박물관</b><small>학예사</small><span class="go">출근 →</span></a>
     <a class="place broadcast" href="broadcast-day/"><span class="icon" aria-hidden="true">🎬</span><b>새빛 방송국</b><small>방송연출가(PD)</small><span class="go">출근 →</span></a>
@@ -85,7 +85,7 @@
   <div class="links"><a class="teacher" href="career-day/#teacher">선생님용 · 기록 모으기</a><button class="teacher" id="newPerson">다른 사람이 쓰던 기기인가요?</button></div>
 </main>
 <script type="module">
-  import { loadMine, walletSummary, manwon, needsWhoCheck, keepSession, startNewSession } from './shared/workday.js';
+  import { loadMine, walletSummary, needsWhoCheck, keepSession, startNewSession } from './shared/workday.js';
   const HOSPITAL = [['doctor', '의사', '🩺'], ['nurse', '간호사', '💉'], ['labtech', '임상병리사', '🧪'], ['radiographer', '방사선사', '🩻'], ['admin', '원무행정 직원', '🗂️'], ['pharmacist', '약사', '💊'], ['physio', '물리치료사', '🏃'], ['cleaner', '환경미화 직원', '🧹']];
   const FIRE = [['firefighter', '소방관', '🚒']];
   const CAFE = [['barista', '바리스타', '☕']];
@@ -119,7 +119,7 @@
     $('stamps').innerHTML = `<h2 class="j">직업 도장 <span>${n} / ${ALL.length}</span></h2>
       <div class="stampRow">${ALL.map(([id, name, icon]) => `<span class="stamp slot ${been.has(id) ? 'on' : ''}" role="img" aria-label="${esc(name)}${been.has(id) ? ' 출근 완료' : ''}" title="${esc(name)}"><span aria-hidden="true">${icon}</span></span>`).join('')}</div>
       <p>${n === 0 ? '출근할 때마다 도장이 하나씩 찍혀요.' : n < ALL.length ? `아직 가 보지 않은 직업이 ${ALL.length - n}개 있어요.` : '모든 직업에 출근했어요! 가장 끌렸던 순간을 떠올려 봐요.'}</p>`;
-    $('bank').innerHTML = records.length ? `<div class="bank"><span>⏱ <b>${h}시간${m ? ` ${m}분` : ''}</b> 일함</span><span class="coin">🪙 <b>${esc(manwon(sum.total))}</b> 받음</span></div>` : '';
+    $('bank').innerHTML = records.length ? `<div class="bank"><span>⏱ <b>${h}시간${m ? ` ${m}분` : ''}</b> 일함</span><span class="coin">🪙 <b>${sum.total.toLocaleString('ko-KR')}원</b> 받음</span></div>` : '';
     $('send').hidden = !records.length;
     $('newPerson').hidden = needsWhoCheck();
     bindWho();
