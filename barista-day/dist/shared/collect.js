@@ -63,7 +63,9 @@ export function decodeCodes(text) {
 // 교사 쪽: 모은 줄 → CSV (엑셀에서 한글이 깨지지 않게 BOM 을 붙인다)
 export function toCsv(rows) {
   const head = ['번호나 이름', '날짜', '앱', '직업', '일당(세전)', '퇴근길', '끌린 순간', '끌린 유형', '버거운 순간', '버거운 유형'];
-  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // 엑셀이 수식으로 읽지 않게, = + - @ 로 시작하는 글자 칸은 앞에 ' 를 붙인다 (숫자는 그대로)
+  const safe = (v) => (typeof v === 'number' ? v : String(v ?? '').replace(/^[\s]*[=+\-@]/, "'$&"));
+  const q = (v) => `"${String(safe(v)).replace(/"/g, '""')}"`;
   const lines = rows.map((r) => [r.name, r.date, r.app, r.jobName, r.pay, r.ending, r.like, r.likeType, r.hard, r.hardType].map(q).join(','));
   return '﻿' + [head.map(q).join(','), ...lines].join('\r\n');
 }

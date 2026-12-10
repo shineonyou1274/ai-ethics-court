@@ -71,6 +71,7 @@ ok(back.students[0].records[1].jobName === '간호사' && back.students[0].recor
 const broken = code.slice(0, 20) + (code[20] === 'A' ? 'B' : 'A') + code.slice(21);
 ok(decodeCodes(broken).errors.length === 1 && decodeCodes(broken).students.length === 0, '글자가 바뀐 코드는 오류로 알림');
 ok(!JSON.stringify(back).includes('13500'), '가게 매출 같은 다른 돈은 코드에 넣지 않음');
+ok(toCsv([{ name: "=cmd|'/c calc'!A1", jobName: '\t@x', pay: -5 }]).includes(`"'=cmd`) && toCsv([{ name: '-1', pay: -5 }]).includes('"-5"'), 'CSV 수식 막기');
 ok(toCsv(back.students[0].records.map((r) => ({ ...r, name: '3번' }))).startsWith('\uFEFF"번호나 이름"'), 'CSV 머리줄');
 
 console.log('복사본');
