@@ -147,6 +147,8 @@ export function saveRecordSafe(r) {
     store.setItem(RECORDS_KEY, JSON.stringify(all));
     const back = loadRecords();
     const ok = r.id ? back.some((x) => x.id === r.id) : back.length === all.length;
+    // 방금 스스로 남긴 기록이니, 오늘은 "누구의 기록인가요?"를 다시 묻지 않는다
+    if (ok && r.session && r.session === currentSession().id) keepSession();
     return { ok, duplicate: false, error: ok ? null : 'not-saved', records: back };
   } catch (e) {
     return { ok: false, duplicate: false, error: String(e?.name || e), records: loadRecords() };
@@ -164,13 +166,18 @@ export const walletTotal = (records = loadRecords()) => records.reduce((a, r) =>
 // - 앞사람 기록은 지우지 않고 숨긴다. 원하면 이 기기의 기록을 모두 지울 수 있다.
 export const SESSION_KEY = 'workday-session-v1';
 
+// 저장이 막힌 기기에서는 세션을 적어 둘 수 없다. 그래도 한 번 연 화면 안에서는 같은 사람으로 보려고 여기에 기억한다.
+let mem = null; // { store, session }
+const remember = (session) => { mem = { store: ls(), session }; return session; };
+const putSession = (s) => { try { const store = ls(); if (!store) throw new Error('no-storage'); store.setItem(SESSION_KEY, JSON.stringify(s)); mem = null; } catch { remember(s); } return s; };
+
 export function currentSession() {
   const store = ls();
   try { const s = JSON.parse(store?.getItem(SESSION_KEY)); if (s?.id) return s; } catch { /* 아래에서 새로 만든다 */ }
+  if (mem && mem.store === store) return mem.session;
   // 처음: 세션을 만들고, 세션 표시가 없던 예전 기록은 이 사람의 것으로 본다
-  const s = { id: newId(), since: today(), checked: null };
+  const s = putSession({ id: newId(), since: today(), checked: null });
   try {
-    store?.setItem(SESSION_KEY, JSON.stringify(s));
     const all = loadRecords();
     if (all.some((r) => !r.session)) store?.setItem(RECORDS_KEY, JSON.stringify(all.map((r) => (r.session ? r : { ...r, session: s.id }))));
   } catch { /* 저장이 막혀도 체험은 된다 */ }
@@ -187,17 +194,12 @@ export function needsWhoCheck() {
 }
 // "내 기록이에요, 이어서 할게요"
 export function keepSession() {
-  const s = { ...currentSession(), checked: today() };
-  try { ls()?.setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* 무시 */ }
-  return s;
+  return putSession({ ...currentSession(), checked: today() });
 }
 // "새로 출근하는 사람이에요". wipe 가 true 면 이 기기의 출근 기록을 모두 지운다.
 export function startNewSession({ wipe = false } = {}) {
-  const s = { id: newId(), since: today(), checked: today() };
-  try {
-    ls()?.setItem(SESSION_KEY, JSON.stringify(s));
-    if (wipe) ls()?.setItem(RECORDS_KEY, '[]');
-  } catch { /* 무시 */ }
+  const s = putSession({ id: newId(), since: today(), checked: today() });
+  if (wipe) { try { ls()?.setItem(RECORDS_KEY, '[]'); } catch { /* 무시 */ } }
   return s;
 }
 

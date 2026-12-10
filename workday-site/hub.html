@@ -8,9 +8,7 @@
 <meta name="description" content="여러 일터에 하루씩 출근해 직접 일하고, 퇴근하면 그날의 일당을 받는 진로 체험.">
 <title>오늘, 출근합니다</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23263c52'/%3E%3Crect x='18' y='16' width='28' height='36' rx='6' fill='%23f2cbb2'/%3E%3Crect x='24' y='10' width='16' height='10' rx='4' fill='%23dc795e'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/fonts.css">
 <style>
   :root { --paper: #f7f2e9; --card: #fffdf8; --ink: #263c52; --soft: #6f7875; --line: #e6ddcf; --coral: #dc795e; --coral-d: #b85f47; }
   * { box-sizing: border-box; }
@@ -128,8 +126,8 @@
   }
   $('newPerson').addEventListener('click', () => { $('who').innerHTML = whoCheck(2); bindWho(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   render();
-  addEventListener('pageshow',render);
-  addEventListener('storage',render);
+  addEventListener('pageshow', render);
+  addEventListener('storage', render);
 </script>
 </body>
 </html>

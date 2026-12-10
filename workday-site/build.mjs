@@ -21,7 +21,8 @@ const plan = [
   [join(here, 'hub.html'), 'index.html'],
   [join(root, 'career-day/career-day.html'), 'career-day/index.html'],
 ];
-for (const f of readdirSync(join(root, 'shared'))) if (/\.(js|css)$/.test(f)) plan.push([join(root, 'shared', f), `shared/${f}`]);
+for (const f of readdirSync(join(root, 'shared'))) if (/\.(js|css)$/.test(f) && f !== 'test.mjs') plan.push([join(root, 'shared', f), `shared/${f}`]);
+for (const f of readdirSync(join(root, 'shared/fonts'))) plan.push([join(root, 'shared/fonts', f), `shared/fonts/${f}`]); // 첫 화면 글꼴 (밖에서 불러오지 않는다)
 for (const app of ['barista-day','aerospace-day','museum-day','broadcast-day']) {
  const source=join(root,app,'dist');
  (function walk(dir){for(const f of readdirSync(dir)){const p=join(dir,f);if(statSync(p).isDirectory())walk(p);else plan.push([p,`${app}/${relative(source,p)}`]);}})(source);

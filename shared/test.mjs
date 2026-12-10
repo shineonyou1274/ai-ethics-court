@@ -55,6 +55,7 @@ console.log('기기를 함께 쓸 때');
   startNewSession();
   ok(loadMine().length === 0 && loadRecords().length === 2, '새로 출근하는 사람: 앞사람 기록은 남기고 숨김');
   saveRecordSafe(makeRecord({ ...sample, annual: 3004, workedMin: 480, shiftMin: 480, id: undefined, session: undefined }));
+  ok(needsWhoCheck() === false, '방금 스스로 남긴 기록은 누구 것인지 다시 묻지 않음');
   const sum = walletSummary();
   ok(sum.days === 1 && sum.minutes === 480 && sum.jobs.length === 1, '지갑 요약은 지금 사람 것만 (일한 시간, 다녀온 직업)');
   startNewSession({ wipe: true });
@@ -73,6 +74,15 @@ ok(decodeCodes(broken).errors.length === 1 && decodeCodes(broken).students.lengt
 ok(!JSON.stringify(back).includes('13500'), '가게 매출 같은 다른 돈은 코드에 넣지 않음');
 ok(toCsv([{ name: "=cmd|'/c calc'!A1", jobName: '\t@x', pay: -5 }]).includes(`"'=cmd`) && toCsv([{ name: '-1', pay: -5 }]).includes('"-5"'), 'CSV 수식 막기');
 ok(toCsv(back.students[0].records.map((r) => ({ ...r, name: '3번' }))).startsWith('\uFEFF"번호나 이름"'), 'CSV 머리줄');
+
+{
+  const evil = encodeRecords([{ ...sample, job: { id: 'x'.repeat(99), name: '<img src=x onerror=1>'.repeat(9) }, like: { label: 'a'.repeat(500), type: 'ZZ' }, pay: { total: 1e12 } }], '이름'.repeat(30));
+  const e = decodeCodes(evil).students[0];
+  ok(e.name.length <= 20 && e.records[0].jobName.length <= 30 && e.records[0].like.length <= 60 && e.records[0].likeType === null && e.records[0].pay === 0, '코드 속 글은 길이를 자르고 모르는 값은 버림');
+  const saved = globalThis.localStorage; globalThis.localStorage = { getItem: () => null, setItem: () => { throw new Error('blocked'); } };
+  ok(currentSession().id === currentSession().id, '저장이 막힌 기기에서도 같은 화면 안에서는 같은 사람');
+  globalThis.localStorage = saved;
+}
 
 console.log('복사본');
 for (const [file, copy] of [['workday.js', '../barista-day/dist/shared/workday.js'], ['collect.js', '../barista-day/dist/shared/collect.js'], ['design.css', '../barista-day/dist/shared/design.css'], ['workday.js', '../aerospace-day/dist/shared/workday.js'], ['collect.js', '../aerospace-day/dist/shared/collect.js'], ['design.css', '../aerospace-day/dist/shared/design.css'], ['workday.js', '../museum-day/dist/shared/workday.js'], ['collect.js', '../museum-day/dist/shared/collect.js'], ['design.css', '../museum-day/dist/shared/design.css'], ['workday.js', '../broadcast-day/dist/shared/workday.js'], ['collect.js', '../broadcast-day/dist/shared/collect.js'], ['design.css', '../broadcast-day/dist/shared/design.css']]) {
