@@ -9,7 +9,8 @@ function needs(def) {
   // 막혔을 때의 안내(early)는 지금 모자란 일에 맞춘 까닭으로 (문지르다 막히면 tidy 가 early 를 다시 보여 준다)
   const lacking = {}, early = { ...def.early };
   for (const id of Object.keys(def.needs)) Object.defineProperty(early, id, { enumerable: true, get: () => (lacking[id] ? def.miss(id, `_early:${lacking[id]}`) : def.early?.[id]) });
-  const plain = tidy({ ...def, order: def.fallbackOrder });
+  // 3D가 없는 기기: early 가 따로 없으면 miss 의 '아직 일러요' 말을 그대로 쓴다 (일반 문구로 끝나지 않게)
+  const plain = tidy({ ...def, order: def.fallbackOrder, early: def.early || ((id, first) => def.miss(id, `_early:${first}`)) });
   const free = tidy({ ...def, early, order: undefined });
   return (el, sc, ctx) => {
     if (!ctx.world) return plain(el, sc, ctx);
@@ -50,6 +51,11 @@ export const drawlabel = tidy({
   early: { press: '먼저 라벨부터 붙여요. 누구의 튜브인지 정한 뒤에 채혈해요.' },
   wrong: { labelB: { as: 'label', msg: OTHER_BIRTH } },
   miss: (id, slot) => (id === 'labelB' ? OTHER_BIRTH : `${TUBE[slot]}. 이 라벨의 검사는 생화학(칼륨)이라 노란색 뚜껑 튜브에 붙여요.`),
+  flat: { label: { ask: '새봄 님이 “김새봄, 1958년 3월 14일이에요.” 하고 말했어요. 어느 라벨을 어느 튜브에 붙일까요?', options: [
+    { label: '‘김새봄 · 1987.06.02’ 라벨을 노란색 뚜껑(생화학) 튜브에', wrong: 'labelB' },
+    { label: '‘김새봄 · 1958.03.14’ 라벨을 보라색 뚜껑(혈구) 튜브에', slot: 'purple' },
+    { label: '‘김새봄 · 1958.03.14’ 라벨을 노란색 뚜껑(생화학) 튜브에', ok: true },
+    { label: '‘김새봄 · 1958.03.14’ 라벨을 하늘색 뚜껑(응고) 튜브에', slot: 'blue' }] } },
   finish: '사람도, 튜브도 확인했어요. 튜브는 검체 처리실로 가요.',
   good: 'sure', bad: 'recheck',
 });
@@ -132,7 +138,7 @@ const SHOOT = {
   door: '잠깐! 촬영실 문이 열려 있어요. 문을 닫아야 복도의 가람 님에게 방사선이 새어 나가지 않아요.',
 };
 export const expose = needs({
-  stage: 'expose', title: '누르기 전에, 나와서 닫고', hint: '위쪽 3D 화면에서 직접 해요. 나와 문은 끌어서 초록 원에, 노출 스위치는 손가락으로 꾹 문질러요.',
+  stage: 'expose', title: '누르기 전에, 나와서 닫고', hint: '위쪽 3D 화면에서 직접 해요. 나와 문은 끌어서 초록 원에 놓고, 노출 스위치는 손가락으로 꾹 눌러 문질러요.',
   start: '자리를 다 잡았어요. 무엇부터 할까요?',
   items: [
     { id: 'me', label: '나는 조정실로 나오기', kind: 'move', done: '납유리 창 뒤 조정실로 나왔어요. 창 너머로 로운 님이 보여요.' },
@@ -156,6 +162,8 @@ export const imagecheck = tidy({
   start: '사진 세 장이에요. 흐리거나 잘린 사진만 다시 찍어요.',
   items: Object.entries(PIC).map(([id, [, done]]) => ({ id, label: { wrist: '로운 님 손목 사진', chest: '외래 가슴 사진', ankle: '응급실 발목 사진' }[id], kind: 'move', done })),
   miss: (id, slot) => (slot[0] === id[0] ? PIC[id][0] : '그 칸은 다른 사진의 칸이에요. 사진 바로 아래 칸 둘 가운데에서 골라요.'),
+  flat: Object.fromEntries(Object.entries({ wrist: '로운 님 손목 사진: 선명하고 손목뼈가 다 들어 있어요.', chest: '외래 가슴 사진: 숨을 쉬는 사이 움직여서 흐려요.', ankle: '응급실 발목 사진: 아래쪽 뼈가 사진 밖으로 잘렸어요.' }).map(([id, see]) => [id, { ask: `${see} 어떻게 할까요?`,
+    options: [['send', '판독으로 보내기'], ['retake', '다시 찍기']].map(([k, label]) => ((id === 'wrist') === (k === 'send') ? { label, ok: true } : { label, slot: `${id[0]}_${k}` })) }])),
   finish: '한 장은 판독으로, 두 장은 다시 찍기로. 꼭 필요한 사진만 다시 찍어요.',
   good: 'sure', bad: 'recheck',
 });

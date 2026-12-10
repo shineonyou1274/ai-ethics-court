@@ -103,8 +103,8 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       if (mode === 'messy') { await dragTo([-1.5, 0.75, 1.3], [0.25, 0.84, -0.68]); } // 판보다 모래주머니 먼저 (막힘)
       await dragTo([-2.4, 0.75, 1.3], [0.85, 0.84, -0.3], S('pos-platedrag'));
       await dragTo([-1.5, 0.75, 1.3], [0.25, 0.84, -0.68]);
-      if (mode === 'messy') await dragTo([2.2, 0.72, 1.0], [1.15, 0.88, -0.05], S('pos-wrongL')); // L (틀림)
-      await dragTo([1.6, 0.72, 1.0], [1.15, 0.88, -0.05]);
+      if (mode === 'messy') await dragTo([2.25, 0.72, 1.0], [0.9, 0.88, -0.1], S('pos-wrongL')); // L (틀림)
+      await dragTo([1.55, 0.72, 1.0], [0.9, 0.88, -0.1]); // 놓을 자리 한가운데 (closeups-hosp-b.js 의 mark.to)
       await rub([[0.85, -0.3, 0.8, 0.8]], 1.0); await p.waitForTimeout(300);
       await shot({ path: S('pos-done3d') });
     },

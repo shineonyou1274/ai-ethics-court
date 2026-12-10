@@ -19,9 +19,9 @@ const day = {
     title: '첫 만남의 한마디', body: '아침 접수 창구에 줄이 길어요. 처음 온 이든 님이 다가와요.',
     speaker: '가상 인물 · 정이든', speech: '“처음 와서 어디로 가야 할지 모르겠어요.”',
     options: [
-      { label: '창구를 잠시 비우고 진료실 앞까지 함께 걸어간다', fx: { care: 12, team: -5, delay: 10, energy: -3 }, reply: '“덕분에 안 헤맸어요.” 그동안 창구 줄은 더 길어졌어요.', moment: '이든 님과 함께 걸어간 순간', type: 'S' },
-      { label: '안내도에 가는 길을 그려 드리고 다음 사람을 받는다', fx: { care: 5, delay: 2 }, reply: '이든 님이 안내도를 꼭 쥐고 걸어가요. 줄도 계속 줄어요.', moment: '안내도에 길을 그려 드린 순간', type: 'A' },
-      { label: '안내 데스크 동료에게 함께 가 달라고 부탁한다', fx: { care: 7, team: 2, delay: 4, energy: -1 }, flag: 'askedHelp', reply: '동료가 이든 님을 모시고 갔어요. 동료 자리가 잠시 비었어요.', moment: '동료에게 안내를 부탁한 순간', type: 'E' },
+      { label: '창구를 잠시 비우고 진료실 앞까지 함께 걸어가기', fx: { care: 12, team: -5, delay: 10, energy: -3 }, reply: '“덕분에 안 헤맸어요.” 그동안 창구 줄은 더 길어졌어요.', moment: '이든 님과 함께 걸어간 순간', type: 'S' },
+      { label: '안내도에 가는 길을 그려 드리고 다음 사람을 받기', fx: { care: 5, delay: 2 }, reply: '이든 님이 안내도를 꼭 쥐고 걸어가요. 줄도 계속 줄어요.', moment: '안내도에 길을 그려 드린 순간', type: 'A' },
+      { label: '안내 데스크 동료에게 함께 가 달라고 부탁하기', fx: { care: 7, team: 2, delay: 4, energy: -1 }, flag: 'askedHelp', reply: '동료가 이든 님을 모시고 갔어요. 동료 자리가 잠시 비었어요.', moment: '동료에게 안내를 부탁한 순간', type: 'E' },
     ],
   },
   order: {
@@ -55,9 +55,9 @@ const day = {
     title: '혼자 하는 일이 아니니까', body: '창구 직원 회의. 오늘부터 2번 진료실이 3층으로 옮겼어요.',
     speaker: '창구 동료', speech: '“진료실 바뀐 거, 방문하는 분들께 어떻게 알리죠?”',
     options: [
-      { label: '큰 안내판을 만들어 엘리베이터 앞에 붙인다', fx: { care: 4, delay: 10, energy: -3 }, flag: 'sign', reply: '색 화살표까지 그린 안내판이 붙었어요. 만드는 데 시간이 걸렸어요.', moment: '안내판을 만든 순간', type: 'A' },
-      { label: '창구 직원끼리 메신저로 바로 공유한다', fx: { team: 6, delay: 2 }, flag: 'shared', reply: '창구 직원은 모두 알게 됐어요. 방문자는 물어봐야 알 수 있어요.', moment: '동료들과 변경 사항을 맞춘 순간', type: 'C' },
-      { label: '물어보는 분께 그때그때 알려 드린다', fx: { energy: 3 }, reply: '회의가 금방 끝났어요. 아직 모르는 방문자가 많아요.', moment: '그때그때 안내하기로 한 순간', type: 'S' },
+      { label: '큰 안내판을 만들어 엘리베이터 앞에 붙이기', fx: { care: 4, delay: 10, energy: -3 }, flag: 'sign', reply: '색 화살표까지 그린 안내판이 붙었어요. 만드는 데 시간이 걸렸어요.', moment: '안내판을 만든 순간', type: 'A' },
+      { label: '창구 직원끼리 메신저로 바로 공유하기', fx: { team: 6, delay: 2 }, flag: 'shared', reply: '창구 직원은 모두 알게 됐어요. 방문자는 물어봐야 알 수 있어요.', moment: '동료들과 변경 사항을 맞춘 순간', type: 'C' },
+      { label: '물어보는 분께 그때그때 알려 드리기', fx: { energy: 3 }, reply: '회의가 금방 끝났어요. 아직 모르는 방문자가 많아요.', moment: '그때그때 안내하기로 한 순간', type: 'S' },
     ],
   },
   incident: {
@@ -68,9 +68,9 @@ const day = {
       { if: (s) => !s.flags.sign && !s.flags.shared, text: '아무도 몰라서 기다리는 분이 많아요.', fx: { delay: 8, care: -4 } },
     ],
     options: [
-      { label: '창구를 맡기고 직접 2층으로 올라가 안내한다', fx: { care: 9, team: -4, delay: 12, energy: -7 }, reply: '한 분 한 분 3층으로 모셨어요. 창구에 남은 동료가 줄을 혼자 맡았어요.', moment: '직접 올라가 안내한 순간', type: 'S' },
-      { label: '2층 직원에게 전화로 안내를 부탁한다', fx: { team: 5, care: 2, delay: 4 }, reply: '2층 직원이 대신 안내했어요. 창구 줄도 멈추지 않았어요.', moment: '다른 층 동료와 힘을 모은 순간', type: 'C' },
-      { label: '안내 방송을 요청한다', fx: { care: 4, team: 1, delay: 5, energy: -1 }, reply: '“2번 진료실은 3층으로 옮겼습니다.” 방송을 듣고 사람들이 움직여요.', moment: '방송으로 한꺼번에 알린 순간', type: 'E' },
+      { label: '창구를 맡기고 직접 2층으로 올라가 안내하기', fx: { care: 9, team: -4, delay: 12, energy: -7 }, reply: '한 분 한 분 3층으로 모셨어요. 창구에 남은 동료가 줄을 혼자 맡았어요.', moment: '직접 올라가 안내한 순간', type: 'S' },
+      { label: '2층 직원에게 전화로 안내를 부탁하기', fx: { team: 5, care: 2, delay: 4 }, reply: '2층 직원이 대신 안내했어요. 창구 줄도 멈추지 않았어요.', moment: '다른 층 동료와 힘을 모은 순간', type: 'C' },
+      { label: '안내 방송을 요청하기', fx: { care: 4, team: 1, delay: 5, energy: -1 }, reply: '“2번 진료실은 3층으로 옮겼습니다.” 방송을 듣고 사람들이 움직여요.', moment: '방송으로 한꺼번에 알린 순간', type: 'E' },
     ],
   },
   pick: {

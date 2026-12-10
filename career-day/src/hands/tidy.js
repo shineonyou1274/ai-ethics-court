@@ -11,8 +11,11 @@
 //   filled: (id, slotId) => '…',               // (있으면) 이미 다른 것이 놓인 칸에 놓았을 때의 한마디. 없으면 공통 한마디
 //   wrong: { chartB: { as: 'chart', msg } },   // (있으면) 닮았지만 틀린 물건. as 의 차례에 놓으려 하면 msg 를 보여 주고 제자리로 돌린다 (틀린 누를 곳도 같다)
 //   good: 'neat', bad: 'redo',                 // 등급 이름. 실수가 없으면 good
+//   flat: { chart: { ask: '…', options: [{ label, ok: true } | { label, slot } | { label, wrong: 'chartB' }] } },
+//                                              // (있으면) 3D가 없는 기기에서 그 일을 누르면 보기를 고르게 한다. 틀린 보기는 miss(id, slot)·wrong 의 말을 그대로 쓴다
 // }
 import { checklist } from './closeup-ui.js';
+import { esc } from './util.js';
 
 export function tidy(def) {
   return function (el, sc, { sfx, act, done, world }) {
@@ -48,13 +51,33 @@ export function tidy(def) {
         if (!left.has(id)) return false;
         if (!ready(id)) { early(id, true); return false; } complete(id); return true;
       },
+      // 누르기만 했거나 초록 원에 못 미쳐 놓았을 때: 한 줄로 알려 준다 (실수로 세지 않는다)
+      onShort: (id, dragged) => { if (finished || Date.now() < warned) return; ui.msg(dragged ? '초록 원 안까지 끌어다 놓아요. 원이 짙어지면 손을 떼요.' : '누른 채로 초록 원까지 끌어요.'); },
       onMiss: (id, slot, filled) => { mistakes++; sfx('bad'); ui.msg(filled ? def.filled?.(id, slot) || '그 자리에는 이미 다른 것이 놓여 있어요. 빈 자리를 골라요.' : def.miss ? def.miss(id, slot) : '그 자리가 아니에요.', true); },
     };
     let handle = null;
     if (world) { handle = world.closeup(def.stage, on); ui.msg(def.start); }
     else {
-      ui.msg('해야 할 일을 순서대로 눌러요.');
-      ui.fallback(def.items.map((it) => ({ id: it.id, label: it.label, run: () => (ready(it.id) ? complete(it.id) : (early(it.id, true), false)) })));
+      // 3D가 없는 기기: 버튼으로 한다. 순서가 있는 일은 버튼을 차례대로 늘어놓지 않고(답이 드러나지 않게), 고를 것이 있는 일은 보기를 연다
+      ui.msg(def.order ? '무엇부터 할까요? 먼저 할 일부터 눌러요.' : '할 일을 하나씩 눌러요.');
+      const ask = (it) => {
+        const f = def.flat[it.id], box = ui.pickBox();
+        box.innerHTML = `<p class="fine pickAsk">${esc(f.ask)}</p>${f.options.map((o, k) => `<button class="choice" data-k="${k}"><span class="n">${k + 1}</span><span>${esc(o.label)}</span></button>`).join('')}`;
+        box.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
+          const o = f.options[+b.dataset.k];
+          if (o.ok) { box.innerHTML = ''; ui.flatDone(it.id); complete(it.id); return; }
+          if (o.wrong) on.onDrop(o.wrong); else on.onMiss(it.id, o.slot);
+          b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        }));
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      const list = def.items.map((it) => ({ id: it.id, label: it.label, run: () => {
+        if (!ready(it.id)) { early(it.id, true); return false; }
+        if (def.flat?.[it.id]) { ask(it); return false; }
+        return complete(it.id);
+      } }));
+      const n = list.length, mixed = def.order && n >= 2 && n <= 5 ? list.map((_, k) => list[(k + (n > 2 ? 2 : 1)) % n]) : list;
+      ui.fallback(mixed);
     }
     return () => handle?.end();
   };
@@ -76,8 +99,8 @@ export const labtubes = tidy({
 });
 
 export const xraytable = tidy({
-  stage: 'xray', title: '다음 검사를 위한 촬영대', hint: '위쪽 3D 화면에서 직접 해요. 촬영대는 손가락으로 문지르고, 물건은 끌어서 놓아요.',
-  start: '앞 검사가 끝났어요. 다음 분이 눕기 전에 무엇부터 할까요?',
+  stage: 'xray', title: '첫 촬영 전의 촬영대', hint: '위쪽 3D 화면에서 직접 해요. 촬영대는 손가락으로 문지르고, 물건은 끌어서 놓아요.',
+  start: '오늘 첫 촬영 전이에요. 첫 분이 눕기 전에 무엇부터 할까요?',
   items: [
     { id: 'table', label: '촬영대를 소독 티슈로 닦기', kind: 'rub', done: '촬영대를 닦았어요. 이제 종이 커버를 깔아요.' },
     { id: 'paper', label: '일회용 종이 커버 깔기', kind: 'move', done: '새 종이 커버를 깔았어요.' },
@@ -202,6 +225,7 @@ export const idcheck = tidy({
   order: ['rub', 'chart'],
   early: { chart: '잠깐! 환자분 곁에 가기 전에, 문 앞에서 손부터 소독해요.' },
   wrong: { chartB: { as: 'chart', msg: '이름은 같지만 생년월일이 달라요. 같은 이름의 환자분이 계실 수 있어서, 이름과 생년월일을 둘 다 견줘요.' } },
+  flat: { chart: { ask: '다온 님 팔찌에는 ‘박다온 · 1958.03.14’라고 적혀 있어요. 어느 차트일까요?', options: [{ label: '차트: 박다온 · 1962.07.02', wrong: 'chartB' }, { label: '차트: 박다온 · 1958.03.14', ok: true }] } },
   finish: '손도, 이름도 확인했어요. 이제 다온 님 곁으로 가요.',
   good: 'sure', bad: 'redo',
 });
@@ -221,16 +245,17 @@ export const bedside = tidy({
   good: 'safe', bad: 'redo',
 });
 
-const VITAL = { temp: ['36.8 ℃', '체온'], pulse: ['78 회/분', '맥박'], bp: ['118/76 mmHg', '혈압'] };
+const VITAL = { temp: ['36.8 ℃', '체온', '는'], pulse: ['78 회/분', '맥박', '은'], bp: ['118/76 mmHg', '혈압', '는'] }; // 셋째 칸: 단위를 소리 내어 읽었을 때의 조사 (도는, 분은, 수은주는)
 export const vitals = tidy({
   stage: 'vitals', title: '모니터 값 옮겨 적기', hint: '위쪽 3D 화면에서 직접 해요. 숫자 카드를 끌어 기록지의 알맞은 칸에 놓아요.',
   start: '모니터를 읽어요. 왼쪽의 숫자 카드를 기록지의 알맞은 칸으로 옮겨요.',
   items: [
-    { id: 'temp', label: '체온 칸에 36.8 ℃', kind: 'move' },
-    { id: 'pulse', label: '맥박 칸에 78 회/분', kind: 'move' },
-    { id: 'bp', label: '혈압 칸에 118/76 mmHg', kind: 'move' },
+    { id: 'temp', label: '36.8 ℃를 알맞은 칸에', kind: 'move', done: '체온 칸에 36.8 ℃를 적었어요.' },
+    { id: 'pulse', label: '78 회/분을 알맞은 칸에', kind: 'move', done: '맥박 칸에 78 회/분을 적었어요.' },
+    { id: 'bp', label: '118/76 mmHg를 알맞은 칸에', kind: 'move', done: '혈압 칸에 118/76 mmHg를 적었어요.' },
   ],
-  miss: (id, slot) => `앗, ${VITAL[id][0]}는 ${VITAL[id][1]} 값이에요. 그 칸은 ${VITAL[slot][1]} 칸이에요. 단위를 보고 다시 놓아요.`,
+  miss: (id, slot) => `앗, ${VITAL[id][0]}${VITAL[id][2]} ${VITAL[id][1]} 값이에요. 그 칸은 ${VITAL[slot][1]} 칸이에요. 단위를 보고 다시 놓아요.`,
+  flat: Object.fromEntries(['temp', 'pulse', 'bp'].map((id) => [id, { ask: `모니터의 ${VITAL[id][0]}${VITAL[id][2]} 어느 칸에 적을까요?`, options: ['temp', 'pulse', 'bp'].map((k) => (k === id ? { label: `${VITAL[k][1]} 칸`, ok: true } : { label: `${VITAL[k][1]} 칸`, slot: k })) }])),
   finish: '세 값을 모두 옮겨 적었어요. 모니터에 기록함 표시가 떴어요.',
   good: 'noted', bad: 'redo',
 });

@@ -38,9 +38,9 @@ job.scenes = floorDay(job, {
       todo: { label: '로비 바닥 정리', known: true },
       speaker: '가상 인물 · 강여울', speech: '“여기서 잠깐 앉았다 가도 될까요?”',
       options: [
-        { label: '작업을 멈추고, 마른 쪽 의자를 닦아 자리를 내어 드린다', fx: { care: 10, delay: 10, energy: -3 }, reply: '“고마워요, 다리가 너무 아팠어요.” 로비 정리는 10분 늦어졌어요.', moment: '작업을 멈추고 자리를 내어 드린 순간', type: 'S' },
-        { label: '미끄럼 주의 안내판을 세우고, 다른 쪽 휴게 의자로 안내한다', fx: { care: 5, delay: 3 }, flag: 'signboard', reply: '여울 님이 안내판을 피해 휴게 의자로 가요. 작업도 이어졌어요.', moment: '안내판을 세우고 길을 알려 드린 순간', type: 'C' },
-        { label: '“금방 끝낼게요.” 하고 서둘러 마친 뒤 자리를 비워 드린다', fx: { care: 2, team: 2, energy: -4 }, reply: '손을 빨리 놀려 작업을 마쳤어요. 여울 님은 잠깐 서서 기다렸어요.', moment: '서둘러 작업을 마친 순간', type: 'R' },
+        { label: '작업을 멈추고, 마른 쪽 의자를 닦아 자리를 내어 드리기', fx: { care: 10, delay: 10, energy: -3 }, reply: '“고마워요, 다리가 너무 아팠어요.” 로비 정리는 10분 늦어졌어요.', moment: '작업을 멈추고 자리를 내어 드린 순간', type: 'S' },
+        { label: '미끄럼 주의 안내판을 세우고, 다른 쪽 휴게 의자로 안내하기', fx: { care: 5, delay: 3 }, flag: 'signboard', reply: '여울 님이 안내판을 피해 휴게 의자로 가요. 작업도 이어졌어요.', moment: '안내판을 세우고 길을 알려 드린 순간', type: 'C' },
+        { label: '“금방 끝낼게요.” 하고 서둘러 마친 뒤 자리를 비워 드리기', fx: { care: 2, team: 2, energy: -4 }, reply: '손을 빨리 놀려 작업을 마쳤어요. 여울 님은 잠깐 서서 기다렸어요.', moment: '서둘러 작업을 마친 순간', type: 'R' },
       ] },
     // 손으로 하는 일 ① 동료의 부탁: 퇴원한 108호의 손 닿는 곳을 방 안쪽부터 닦는다
     { kind: 'hands', game: 'touchwipe', closeup: true, atOff: 55, place: 'r108', drain: 0, title: '손이 많이 닿는 곳부터',
@@ -68,9 +68,9 @@ job.scenes = floorDay(job, {
       todo: { label: '환경관리팀 회의', known: true },
       speaker: '환경관리팀 동료', speech: '“사람 많은 시간에 로비 정리를 언제 할까요?”',
       options: [
-        { label: '붐비기 전 이른 시간으로 당겨 동료와 함께 한다', fx: { team: 6, energy: -6, delay: 4 }, flag: 'early', reply: '둘이 함께 로비를 미리 정리했어요. 아침이 꽤 바빴어요.', moment: '동료와 일을 앞당긴 순간', type: 'E' },
-        { label: '붐비는 시간을 피해 오후로 미룬다', fx: { care: 3, energy: 2, delay: 6 }, reply: '방문자 통행은 편해졌어요. 오후 할 일이 늘었어요.', moment: '방문자를 피해 시간을 옮긴 순간', type: 'C' },
-        { label: '하던 시간에 하던 대로 한다', fx: { energy: 3 }, flag: 'usual', reply: '회의가 금방 끝났어요. 점심 무렵 로비는 여전히 붐빌 거예요.', moment: '늘 하던 대로 하기로 한 순간', type: 'C' },
+        { label: '붐비기 전 이른 시간으로 당겨 동료와 함께 하기', fx: { team: 6, energy: -6, delay: 4 }, flag: 'early', reply: '둘이 함께 로비를 미리 정리했어요. 아침이 꽤 바빴어요.', moment: '동료와 일을 앞당긴 순간', type: 'E' },
+        { label: '붐비는 시간을 피해 오후로 미루기', fx: { care: 3, energy: 2, delay: 6 }, reply: '방문자 통행은 편해졌어요. 오후 할 일이 늘었어요.', moment: '방문자를 피해 시간을 옮긴 순간', type: 'C' },
+        { label: '하던 시간에 하던 대로 하기', fx: { energy: 3 }, flag: 'usual', reply: '회의가 금방 끝났어요. 점심 무렵 로비는 여전히 붐빌 거예요.', moment: '늘 하던 대로 하기로 한 순간', type: 'C' },
       ] },
     // 안내 데스크의 부탁: 엘리베이터 앞 통로를 막은 휠체어를 정리한다 (짧은 장면, 순간으로 세지 않는다)
     { kind: 'tasks', atOff: 200, place: 'elev', drain: 0, title: '엘리베이터 앞 길 트기', goal: '휠체어 정리',
@@ -105,9 +105,9 @@ job.scenes = floorDay(job, {
         { if: (s) => s.flags.early, text: '로비를 미리 정리해 둬서 바로 손쓸 수 있어요.', fx: { delay: -5 } },
       ],
       options: [
-        { label: '양동이를 받쳐 두고, 물이 고일 때마다 내가 닦는다', fx: { care: 6, delay: 8, energy: -6 }, reply: '양동이에 물이 똑똑 떨어져요. 고일 때마다 닦느라 팔이 뻐근해요.', moment: '물이 고일 때마다 직접 닦아 낸 순간', type: 'R' },
-        { label: '시설팀에 새는 곳을 알리고, 그동안 통행을 안내한다', fx: { team: 6, care: 3, delay: 6, energy: -2 }, reply: '시설팀이 천장을 고치러 왔어요. 고칠 때까지 길을 안내했어요.', moment: '시설팀과 힘을 모은 순간', type: 'C' },
-        { label: '동료를 불러 한 명은 닦고 한 명은 안내한다', fx: { team: 4, care: 5, delay: 5, energy: -4 }, reply: '둘이 나눠 맡으니 금방 정리됐어요.', moment: '동료와 일을 나눈 순간', type: 'E' },
+        { label: '양동이를 받쳐 두고, 물이 고일 때마다 내가 닦기', fx: { care: 6, delay: 8, energy: -6 }, reply: '양동이에 물이 똑똑 떨어져요. 고일 때마다 닦느라 팔이 뻐근해요.', moment: '물이 고일 때마다 직접 닦아 낸 순간', type: 'R' },
+        { label: '시설팀에 새는 곳을 알리고, 그동안 통행을 안내하기', fx: { team: 6, care: 3, delay: 6, energy: -2 }, reply: '시설팀이 천장을 고치러 왔어요. 고칠 때까지 길을 안내했어요.', moment: '시설팀과 힘을 모은 순간', type: 'C' },
+        { label: '동료를 불러 한 명은 닦고 한 명은 안내하기', fx: { team: 4, care: 5, delay: 5, energy: -4 }, reply: '둘이 나눠 맡으니 금방 정리됐어요.', moment: '동료와 일을 나눈 순간', type: 'E' },
       ] },
   ],
   pickAt: 380,

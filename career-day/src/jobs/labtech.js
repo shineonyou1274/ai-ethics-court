@@ -46,9 +46,9 @@ job.scenes = floorDay(job, {
     { kind: 'choice', atOff: 25, place: 'draw', title: '첫 만남의 한마디', body: '채혈을 마쳤어요. 솜을 누르던 새봄 님 얼굴이 하얘요. 대기실에는 다음 분들이 기다려요.',
       speaker: '가상 인물 · 김새봄', speech: '“바늘만 보면 어지러워요. 오늘 결과 보고 신장내과 진료가 있거든요.”',
       options: [
-        { label: '의자를 뒤로 눕혀 드리고, 어지러움이 가실 때까지 곁에서 살핀다', fx: { care: 10, delay: 10, energy: -3 }, reply: '“이제 좀 괜찮아요.” 새봄 님 얼굴에 핏기가 돌아요. 다음 채혈이 10분 밀렸어요.', moment: '어지러운 새봄 님 곁을 지킨 순간', type: 'S' },
-        { label: '결과가 보통 언제 나오는지 알려 드리고, 설명은 진료실에서 듣는다고 안내한다', fx: { care: 3, team: 3, delay: 2 }, reply: '“그럼 진료실에서 기다릴게요.” 채혈실 줄이 바로 줄었어요.', moment: '맡은 범위를 지켜 안내한 순간', type: 'C' },
-        { label: '동료에게 다음 채혈을 부탁하고, 물 한 잔을 드린 뒤 대기 의자로 모신다', fx: { care: 6, team: 2, delay: 5, energy: -1 }, flag: 'water', reply: '동료가 “다음 분은 제가 할게요.” 해요. 새봄 님이 물을 마시며 숨을 골라요.', moment: '동료와 일을 나눠 곁을 지킨 순간', type: 'E' },
+        { label: '의자를 뒤로 눕혀 드리고, 어지러움이 가실 때까지 곁에서 살피기', fx: { care: 10, delay: 10, energy: -3 }, reply: '“이제 좀 괜찮아요.” 새봄 님 얼굴에 핏기가 돌아요. 다음 채혈이 10분 밀렸어요.', moment: '어지러운 새봄 님 곁을 지킨 순간', type: 'S' },
+        { label: '결과가 보통 언제 나오는지 알려 드리고, 설명은 진료실에서 듣는다고 안내하기', fx: { care: 3, team: 3, delay: 2 }, reply: '“그럼 진료실에서 기다릴게요.” 채혈실 줄이 바로 줄었어요.', moment: '맡은 범위를 지켜 안내한 순간', type: 'C' },
+        { label: '동료에게 다음 채혈을 부탁하고, 물 한 잔을 드린 뒤 대기 의자로 모시기', fx: { care: 6, team: 2, delay: 5, energy: -1 }, flag: 'water', reply: '동료가 “다음 분은 제가 할게요.” 해요. 새봄 님이 물을 마시며 숨을 골라요.', moment: '동료와 일을 나눠 곁을 지킨 순간', type: 'E' },
       ] },
     // 손으로 하는 일 ② 동료: 원심분리기 균형 (같은 양끼리 마주 보게)
     { kind: 'hands', game: 'centrifuge', closeup: true, atOff: 55, place: 'process', drain: 0, title: '마주 보게 넣어야 돌아요',
@@ -87,9 +87,9 @@ job.scenes = floorDay(job, {
       todo: { label: '외래의 재검 부탁', via: '전화' },
       speaker: '신장내과 외래 간호사', speech: '“그 재검 결과, 빨리 받을 수 있을까요?”',
       options: [
-        { label: '재검 검체가 오면 바로 돌려서, 결과를 내가 직접 전화로 알리겠다고 약속한다', fx: { care: 6, delay: 2, energy: -2 }, flag: 'promise', reply: '“고마워요, 전화 기다릴게요.” 오후에 지킬 약속이 생겼어요.', moment: '재검 결과를 직접 알리겠다고 약속한 순간', type: 'S' },
-        { label: '검체에 ‘응급’ 표시를 해서 보내 달라고 안내한다', fx: { team: 4, care: 2 }, reply: '“응급 표시, 꼭 할게요.” 정해진 길로 빨리 오게 됐어요.', moment: '정해진 응급 절차로 안내한 순간', type: 'C' },
-        { label: '오후 담당 동료에게 재검을 챙겨 달라고 메모를 남긴다', fx: { team: 6, care: 1, delay: 3 }, flag: 'memo', reply: '동료가 메모를 보고 “제가 챙길게요.” 해요.', moment: '동료에게 재검을 맡긴 순간', type: 'E' },
+        { label: '재검 검체가 오면 바로 돌려서, 결과를 내가 직접 전화로 알리겠다고 약속하기', fx: { care: 6, delay: 2, energy: -2 }, flag: 'promise', reply: '“고마워요, 전화 기다릴게요.” 오후에 지킬 약속이 생겼어요.', moment: '재검 결과를 직접 알리겠다고 약속한 순간', type: 'S' },
+        { label: '검체에 ‘응급’ 표시를 해서 보내 달라고 안내하기', fx: { team: 4, care: 2 }, reply: '“응급 표시, 꼭 할게요.” 정해진 길로 빨리 오게 됐어요.', moment: '정해진 응급 절차로 안내한 순간', type: 'C' },
+        { label: '오후 담당 동료에게 재검을 챙겨 달라고 메모를 남기기', fx: { team: 6, care: 1, delay: 3 }, flag: 'memo', reply: '동료가 메모를 보고 “제가 챙길게요.” 해요.', moment: '동료에게 재검을 맡긴 순간', type: 'E' },
       ] },
   ],
   pm: [
@@ -118,10 +118,10 @@ job.scenes = floorDay(job, {
         { if: promised, text: '새봄 님 재검 결과를 직접 알리겠다는 약속이 응급 검체와 겹쳐요.' },
       ],
       options: [
-        { label: '응급실 검체부터 돌리고, 재검은 그 뒤에 돌린다', fx: { team: 5, care: -2, delay: 3, energy: -3 }, reply: '응급 결과가 제때 나갔어요. 새봄 님 재검은 조금 기다려요.', moment: '응급 검체부터 돌린 순간', type: 'R' },
-        { label: '동료는 응급 검체, 나는 재검을 맡아 나눈다', fx: { team: 4, care: 4, delay: 6, energy: -2 }, reply: '둘이 나눠 맡으니 두 줄이 함께 줄어요.', moment: '동료와 검체를 나눈 순간', type: 'E' },
-        { label: '외래에 재검이 늦는다고 알리고 차례대로 돌린다', fx: { care: 3, team: 1, delay: 4, energy: -1 }, reply: '“알려 줘서 고마워요. 기다릴게요.” 외래가 진료 순서를 조금 바꿨어요.', moment: '늦어지는 까닭을 먼저 알린 순간', type: 'C' },
-        { label: '재검도 함께 올리고, 약속대로 직접 전화한다', when: promised, fx: { care: 8, team: -2, delay: 10, energy: -4 }, flag: 'kept', reply: '분석기 두 줄을 오가며 둘 다 올렸어요. 결과가 나오면 사무실로 가요.', moment: '약속을 지키려고 오후를 다시 짠 순간', type: 'S' },
+        { label: '응급실 검체부터 돌리고, 재검은 그 뒤에 돌리기', fx: { team: 5, care: -2, delay: 3, energy: -3 }, reply: '응급 결과가 제때 나갔어요. 새봄 님 재검은 조금 기다려요.', moment: '응급 검체부터 돌린 순간', type: 'R' },
+        { label: '동료는 응급 검체, 나는 재검을 맡아 나누기', fx: { team: 4, care: 4, delay: 6, energy: -2 }, reply: '둘이 나눠 맡으니 두 줄이 함께 줄어요.', moment: '동료와 검체를 나눈 순간', type: 'E' },
+        { label: '외래에 재검이 늦는다고 알리고 차례대로 돌리기', fx: { care: 3, team: 1, delay: 4, energy: -1 }, reply: '“알려 줘서 고마워요. 기다릴게요.” 외래가 진료 순서를 조금 바꿨어요.', moment: '늦어지는 까닭을 먼저 알린 순간', type: 'C' },
+        { label: '재검도 함께 올리고, 약속대로 직접 전화하기', when: promised, fx: { care: 8, team: -2, delay: 10, energy: -4 }, flag: 'kept', reply: '분석기 두 줄을 오가며 둘 다 올렸어요. 결과가 나오면 사무실로 가요.', moment: '약속을 지키려고 오후를 다시 짠 순간', type: 'S' },
       ] },
     // 약속을 지키러 가기로 했을 때만 열린다: 재검 결과를 직접 전화로 알린다
     { kind: 'tasks', atOff: 330, place: 'office', skip: (s) => !kept(s), drain: 0, goal: '약속대로 재검 결과 알리기', title: '약속한 대로, 결과를 직접',

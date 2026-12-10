@@ -41,7 +41,23 @@ if (saved.records?.length) {
   delete saved.records; store.set(saved);
 }
 let diary = loadMine(); // 지금 이 기기에서 출근하는 사람의 기록만 (기기를 함께 쓸 때 앞사람 기록은 숨김)
-const save = () => { saved.current = S && !S.closed ? S : null; store.set(saved); };
+// 퇴근한 하루(S.closed)도 '출근 기록에 남기기'를 누르기 전까지는 그대로 둔다. 명세서·돌아보기에서 새로 고쳐도 그 화면으로 돌아온다.
+// 기록을 남긴 하루(S.kept)만 지운다.
+const save = () => { saved.current = S && !S.kept ? S : null; store.set(saved); };
+// 이어 하기 전에 저장된 하루의 모양을 본다. 판이 바뀌어 장면 수가 다르거나 값이 깨졌으면 조용히 처음부터 한다.
+function validDay(d) {
+  const job = d && typeof d === 'object' ? jobById(d.job) : null; if (!job) return false;
+  const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  if (!Number.isInteger(d.i) || d.i < 0 || d.i >= job.scenes.length) return false;
+  if (d.n !== undefined && d.n !== job.scenes.length) return false; // 하루를 시작한 뒤 장면 수가 바뀐 판
+  if (!d.g || !['care', 'team', 'energy'].every((k) => num(d.g[k], 0, 100))) return false;
+  if (!num(d.delay, 0, 600) || !num(d.breakWorked ?? 0, 0, 600)) return false;
+  if (!Array.isArray(d.log) || !d.flags || typeof d.flags !== 'object') return false;
+  if (d.log.some((l) => !l || typeof l !== 'object' || typeof l.label !== 'string')) return false;
+  if (d.closed && d.i !== job.scenes.length - 1) return false;
+  return true;
+}
+if (saved.current && !validDay(saved.current)) { delete saved.current; store.set(saved); }
 
 // ── 3D 일터 ──
 let world = null, worldPlace = null;
@@ -52,16 +68,24 @@ function ensureWorld(place) {
   world?.destroy(); world = null;
   const old = $('#gl'), canvas = old.cloneNode(false); old.replaceWith(canvas);
   worldPlace = key; $('.fallback')?.remove();
-  try { world = createWorld(canvas, $('#stage'), place); } catch (e) { console.warn('3D 일터를 띄우지 못해 글과 버튼으로 진행해요.', e); world = null; }
+  try { world = noGL ? null : createWorld(canvas, $('#stage'), place, { onLost: lostGL }); } catch (e) { console.warn('3D 일터를 띄우지 못해 글과 버튼으로 진행해요.', e); world = null; }
   $('#app').classList.toggle('flat', !world); // 3D가 없으면 폰에서 위 칸을 줄여 버튼이 밀리지 않게 한다
-  if (!world) { canvas.classList.add('off'); $('#stage').insertAdjacentHTML('afterbegin', `<div class="fallback"><div><b>${place.icon}</b><span class="long">이 기기에서는 3D 일터 대신<br>글과 버튼으로 하루를 보내요.</span><span class="short">3D 없이 글과 버튼으로 해요.</span></div></div>`); }
+  if (!world) { canvas.classList.add('off'); $('#stage').insertAdjacentHTML('afterbegin', `<div class="fallback"><div><b>${place.icon}</b><span class="long">이 기기에서는 3D 화면 대신<br>그림과 버튼으로 하루를 보내요.</span><span class="short">3D 대신 그림과 버튼으로 해요.</span></div></div>`); }
   return world;
+}
+// 하루 도중 그래픽 장치가 끊겨 돌아오지 않을 때: 3D 없는 화면으로 바꾸고, 지금 장면을 다시 연다 (눈금과 진행은 그대로)
+let noGL = false;
+function lostGL() {
+  noGL = true; worldPlace = null; walker = null;
+  if ($('#app').classList.contains('teacher')) { world?.destroy(); world = null; return; }
+  if (S && J) { ensureWorld(placeOf(J)); if (S.closed) { drawHud(); return S.slipSeen ? reflect() : slip(); } S.at = S.i; scene(); } else title();
 }
 
 // ── 지금 하는 하루 ──
 let S = null, J = null;
 // 첫 화면에서 보고 있는 일터. 주소 끝에 #fire-station 처럼 일터 이름이 오면 그 일터부터 보여 준다 (사이트 첫 화면의 단추가 쓴다).
-let focusPlace = PLACES[location.hash.slice(1)] ? location.hash.slice(1) : PLACES[saved.place] ? saved.place : 'hospital';
+const hasPlace = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(PLACES, k);
+let focusPlace = hasPlace(location.hash.slice(1)) ? location.hash.slice(1) : hasPlace(saved.place) ? saved.place : 'hospital';
 // 함께 올린 사이트(/career-day/) 안에서 열렸으면 첫 화면으로 돌아가는 길을 보여 준다. 파일 하나로 열면 숨긴다.
 const inSite = /\/career-day\/(index\.html)?$/.test(location.pathname);
 const wageOf = (job) => CAREERNET[job.careernet];
@@ -136,9 +160,9 @@ function title() {
   S = null; J = null; hud.hidden = true; $('#gauges').innerHTML = ''; shown = {}; $('#app').classList.remove('pickOn', 'closeOn', 'handsOn', 'walkDay', 'flowFit', 'flowTight', 'pickTight', 'pickTight2');
   const P = PLACES[focusPlace]; paintPlace(P);
   const w0 = ensureWorld(P); w0?.dress(null, 'casual'); w0?.stage({ overview: true, hour: 9 });
-  const cur = saved.current && jobById(saved.current.job) ? saved.current : null;
+  const cur = saved.current && validDay(saved.current) ? saved.current : null;
   diary = loadMine();
-  const been = new Set(diary.map((r) => r.job.id));
+  const been = new Set(diary.map((r) => r.job?.id));
   const sum = walletSummary(diary);
   const here = JOBS.filter((j) => j.place === P.id), stamped = here.filter((j) => been.has(j.id)).length;
   const left = JOBS.filter((j) => !been.has(j.id)).length;
@@ -149,7 +173,7 @@ function title() {
     <h1>오늘,<br>출근합니다</h1>
     <p class="lead">한 직업인의 하루를 직접 판단하며 살아 봐요. 내 선택에 따라 오후가 달라지고, 퇴근하면 그날 일한 만큼 일당을 받아요.</p>
     ${diary.length ? wallet(sum) : ''}
-    ${cur && !ask ? `<button class="btn dark" id="resume">${esc(jobById(cur.job).name)}의 하루 이어 하기</button>` : ''}
+    ${cur && !ask ? `<button class="btn dark" id="resume">${esc(jobById(cur.job).name)}${cur.closed ? '의 퇴근길 이어 하기' : '의 하루 이어 하기'}</button>` : ''}
     <button class="btn" id="draw">오늘의 직업 뽑기</button>
     <div class="placeTabs" role="group" aria-label="일터 고르기">${Object.values(PLACES).map((p) => `<button class="placeTab ${p.id === P.id ? 'on' : ''}" data-place="${p.id}" aria-pressed="${p.id === P.id}"><span aria-hidden="true">${p.icon}</span> ${esc(p.name)}</button>`).join('')}</div>
     <h3>직업 도장 카드 · ${esc(P.name)} <span class="stampCount">${stamped} / ${here.length}</span></h3>
@@ -211,14 +235,17 @@ function openTeacher() {
   teacherView({ view, $, esc, back: () => { $('#app').classList.remove('teacher'); title(); } });
 }
 
-function startJob(job) { J = job; S = newDay(job); shown = {}; begin(); }
+function startJob(job) { J = job; S = newDay(job); S.n = job.scenes.length; shown = {}; begin(); }
 function begin() {
   document.documentElement.style.setProperty('--role', J.color);
   focusPlace = J.place; paintPlace(PLACES[J.place]);
   // 걸어 다니는 하루(카페 방식)의 폰 배치: 위쪽 띠를 늘 한 줄로, 고르는 장면을 더 촘촘하게 (style.css 의 .walkDay). 병원 직업들은 그대로다
   $('#app').classList.toggle('walkDay', walkOn(J, placeOf(J)));
   ensureWorld(placeOf(J)); $('#gauges').innerHTML = ''; shown = {};
-  if (S.closed) return S.slipSeen ? reflect() : slip();
+  if (S.closed) { // 퇴근한 뒤 새로 고쳤을 때: 명세서나 돌아보기로 돌아온다
+    if (world) { world.dress(J.look, 'casual'); world.stage({ place: 'outside', hour: 18 }); world.crowd(0); }
+    drawHud(); return S.slipSeen ? reflect() : slip();
+  }
   scene();
 }
 
@@ -636,7 +663,7 @@ function reflect() {
         });
         const errs = checkRecord(rec); if (errs.length) console.warn('출근 기록 약속 어긋남', errs);
         const res = saveRecordSafe(rec); diary = loadMine(); lastSaveFailed = !res.ok;
-        saved.current = null; store.set(saved); sfx('fanfare'); world?.burst('star', 8); done();
+        S.kept = true; save(); sfx('fanfare'); world?.burst('star', 8); done();
       };
     } else out.innerHTML = '';
   };
@@ -654,7 +681,7 @@ function reflect() {
 let lastSaveFailed = false;
 function done() {
   view(`<div class="badge"><div class="big">📒</div><h2>${lastSaveFailed ? '이 기기에 저장하지 못했어요' : '출근 기록에 남겼어요'}</h2>${lastSaveFailed ? '<p class="fine">저장 공간이 막혀 있거나 개인 정보 보호 모드일 수 있어요. 일당과 돌아보기는 화면에 남아 있어요.</p>' : ''}<p>${esc(J.name)}의 하루 · 🪙 ${won(payslip(S, J, annual()).total)}</p></div>
-    <div class="bubble"><b class="jua">지금까지의 출근 기록</b><ol class="path">${diary.map((r) => `<li>${esc(r.job.name)} <span>· ${esc(r.ending.name)} · ${won(r.pay.total)} · 💛 ${esc(r.like.label)}</span></li>`).join('')}</ol></div>
+    <div class="bubble"><b class="jua">지금까지의 출근 기록</b><ol class="path">${diary.map((r) => `<li>${esc(r.job?.name)} <span>· ${esc(r.ending?.name)} · ${won(r.pay?.total || 0)} · 💛 ${esc(r.like?.label)}</span></li>`).join('')}</ol></div>
     <button class="btn" id="again">같은 직업으로 다른 하루 보내기</button><button class="btn ghost" id="home">다른 직업 고르러 가기</button><button class="btn ghost" id="send">선생님께 출근 기록 보내기</button>${inSite ? '<a class="link" href="../">← 다른 일터 고르기</a>' : ''}`);
   on('#again', () => startJob(J)); on('#home', title); on('#send', () => openSend(done));
 }

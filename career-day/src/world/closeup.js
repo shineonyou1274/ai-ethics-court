@@ -8,6 +8,7 @@
 //   알림.onBlocked(무늬 id)    막힌 곳을 문질렀을 때
 //   알림.onMiss(물건 id, 칸 id, 찬 칸?) 칸(slots)이 있는 물건을 다른 칸에 놓았을 때. 물건은 제자리로 돌아간다.
 //                              이미 다른 물건이 놓인 칸 위에 놓으면 세 번째 값이 true 다 (말없이 돌아가지 않게)
+//   알림.onShort(물건 id, 끌었나?) 물건을 누르기만 했거나, 끌다가 초록 원에 못 미쳐 놓았을 때 (제자리로 돌아간다)
 //   알림.onTap(누를 곳 id)     무대가 준 누를 곳(taps)을 손가락으로 눌렀을 때. true 를 돌려주면 받아들인 것 (무대의 onTap 도 알게 된다)
 // 누를 곳(taps): { id, obj } (그 물체를 손가락이 맞히면) 또는 { id, at: [x, z], y, w, d } (그 높이의 네모 안이면).
 //   물건보다 나중에, 문지르기보다 먼저 본다. 누른 뒤 손가락을 움직여도 문지르지 않는다. off 를 켜 둔 곳은 지나친다.
@@ -122,7 +123,7 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     const hit = ray.intersectObjects(free.map((m) => m.obj), true)[0];
     if (hit) {
       const m = free.find((x) => { let o = hit.object; while (o) { if (o === x.obj) return true; o = o.parent; } return false; });
-      cur.drag = { kind: 'move', m }; m.obj.position.y = (m.dragY ?? m.y) + (m.lift ?? 0.25);
+      cur.drag = { kind: 'move', m, sx: e.clientX, sy: e.clientY, far: 0 }; m.obj.position.y = (m.dragY ?? m.y) + (m.lift ?? 0.25);
       if (m.slot) cur.slots.forEach((sl) => { sl.ring.visible = !sl.filled; }); else m.ring.visible = true;
     } else if (tapAt()) {
       cur.drag = { kind: 'tap' };
@@ -150,6 +151,7 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     pointerRay(e);
     if (cur.drag.kind === 'move') {
       const m = cur.drag.m, p = onPlane(m.dragY ?? m.y); if (!p) return;
+      cur.drag.far = Math.max(cur.drag.far, Math.hypot(e.clientX - cur.drag.sx, e.clientY - cur.drag.sy));
       m.obj.position.set(Math.max(-2.8, Math.min(2.8, p.x)), (m.dragY ?? m.y) + (m.lift ?? 0.25), Math.max(-2, Math.min(2, p.z)));
       if (m.slot) {
         const near = slotNear(p);
@@ -174,17 +176,19 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     if (d.kind !== 'move') return;
     const m = d.m; m.ring.visible = false; m.ring.scale.setScalar(1);
     const at = m.obj.position, home = () => m.obj.position.set(m.from[0], m.y, m.from[1]);
+    // 누르기만 했거나(거의 안 움직임) 초록 원에 못 미쳐 놓았을 때: 말없이 돌아가지 않게 알린다. 실수로 세지 않는다
+    const short = () => { home(); if (!cancel) cur.on.onShort?.(m.id, d.far > 12); };
     if (m.slot) {
       cur.slots.forEach((sl) => { sl.ring.visible = false; sl.ring.scale.setScalar(1); });
       const sl = cancel ? null : slotNear(at, true);
-      if (!sl) return home();
+      if (!sl) return short();
       if (sl.filled) { home(); cur.on.onMiss?.(m.id, sl.id, true); return; }
       if (sl.id !== m.slot) { home(); cur.on.onMiss?.(m.id, sl.id); return; }
       if (cur.on.onDrop?.(m.id) !== false) put(m); else home();
       return;
     }
-    if (!cancel && Math.hypot(at.x - m.to[0], at.z - m.to[1]) < m.r && cur.on.onDrop?.(m.id) !== false) put(m);
-    else home();
+    if (cancel || Math.hypot(at.x - m.to[0], at.z - m.to[1]) >= m.r) return short();
+    if (cur.on.onDrop?.(m.id) !== false) put(m); else home();
   }
 
   function slotNear(p, any = false) { // any: 이미 찬 칸도 찾는다 (놓을 때만)

@@ -16,9 +16,9 @@ const day = {
     title: '첫 만남의 한마디', body: '상담실에 가온 님이 메모를 들고 왔어요. 검토할 처방도 쌓여 있어요.',
     speaker: '가상 인물 · 오가온', speech: '“받은 설명 중 헷갈리는 부분을 다시 여쭤보고 싶어요.”',
     options: [
-      { label: '가온 님의 질문 메모를 처음부터 하나씩 함께 짚는다', fx: { care: 11, delay: 14, energy: -3 }, reply: '메모의 물음표가 하나씩 지워졌어요. 그동안 검토할 처방이 더 쌓였어요.', moment: '질문 메모를 함께 짚은 순간', type: 'S' },
-      { label: '가장 헷갈리는 한 가지를 먼저 풀고, 나머지는 안내문으로 드린다', fx: { care: 6, delay: 5 }, flag: 'sheet', reply: '“이게 제일 궁금했어요.” 나머지는 집에서 볼 수 있는 안내문에 담았어요.', moment: '가장 급한 질문부터 푼 순간', type: 'C' },
-      { label: '처방 검토를 먼저 마치고, 오후 상담 시간을 잡아 드린다', fx: { care: -1, team: 4 }, flag: 'promise', reply: '“3시에 다시 올게요.” 처방 검토가 제때 이어졌어요. 오후에 지킬 약속이 생겼어요.', moment: '상담 시간을 따로 잡은 순간', type: 'C' },
+      { label: '가온 님의 질문 메모를 처음부터 하나씩 함께 짚기', fx: { care: 11, delay: 14, energy: -3 }, reply: '메모의 물음표가 하나씩 지워졌어요. 그동안 검토할 처방이 더 쌓였어요.', moment: '질문 메모를 함께 짚은 순간', type: 'S' },
+      { label: '가장 헷갈리는 한 가지를 먼저 풀고, 나머지는 안내문으로 드리기', fx: { care: 6, delay: 5 }, flag: 'sheet', reply: '“이게 제일 궁금했어요.” 나머지는 집에서 볼 수 있는 안내문에 담았어요.', moment: '가장 급한 질문부터 푼 순간', type: 'C' },
+      { label: '처방 검토를 먼저 마치고, 오후 상담 시간을 잡아 드리기', fx: { care: -1, team: 4 }, flag: 'promise', reply: '“3시에 다시 올게요.” 처방 검토가 제때 이어졌어요. 오후에 지킬 약속이 생겼어요.', moment: '상담 시간을 따로 잡은 순간', type: 'C' },
     ],
   },
   order: {
@@ -45,9 +45,9 @@ const day = {
     title: '혼자 하는 일이 아니니까', body: '확인이 필요한 처방이 하나 있어요.',
     speaker: '약제실 동료', speech: '“이 처방, 의료진에게 어떻게 물어볼까요?”',
     options: [
-      { label: '담당 의료진에게 직접 전화해 바로 확인한다', fx: { team: 5, delay: 6, energy: -3 }, reply: '통화 한 번에 답을 받았어요. 다른 일은 잠깐 멈췄어요.', moment: '직접 전화해 확인한 순간', type: 'E' },
-      { label: '메신저로 묻고, 답이 올 때까지 다른 처방을 먼저 본다', fx: { team: 2, delay: 2 }, flag: 'waiting', reply: '질문을 보내 두고 다음 처방을 봐요. 답은 아직이에요.', moment: '질문을 보내 두고 다른 일을 이어 간 순간', type: 'C' },
-      { label: '질문을 모아 두었다가 오후 회의 때 한꺼번에 묻는다', fx: { energy: 3, team: -2 }, flag: 'batched', reply: '오전이 조용히 지나갔어요. 그 처방은 아직 멈춰 있어요.', moment: '질문을 모아 두기로 한 순간', type: 'C' },
+      { label: '담당 의료진에게 직접 전화해 바로 확인하기', fx: { team: 5, delay: 6, energy: -3 }, reply: '통화 한 번에 답을 받았어요. 다른 일은 잠깐 멈췄어요.', moment: '직접 전화해 확인한 순간', type: 'E' },
+      { label: '메신저로 묻고, 답이 올 때까지 다른 처방을 먼저 보기', fx: { team: 2, delay: 2 }, flag: 'waiting', reply: '질문을 보내 두고 다음 처방을 봐요. 답은 아직이에요.', moment: '질문을 보내 두고 다른 일을 이어 간 순간', type: 'C' },
+      { label: '질문을 모아 두었다가 오후 회의 때 한꺼번에 묻기', fx: { energy: 3, team: -2 }, flag: 'batched', reply: '오전이 조용히 지나갔어요. 그 처방은 아직 멈춰 있어요.', moment: '질문을 모아 두기로 한 순간', type: 'C' },
     ],
   },
   incident: {
@@ -59,9 +59,9 @@ const day = {
       { if: (s) => s.flags.promise, text: '가온 님과 잡아 둔 오후 상담 시간도 다가와요.', fx: { energy: -3 } },
     ],
     options: [
-      { label: '기다린 순서대로 나눠 맡는다', fx: { care: 6, team: 3, delay: 8, energy: -4 }, reply: '동료와 나눠 맡으니 줄이 줄어들기 시작해요.', moment: '동료와 상담을 나눈 순간', type: 'E' },
-      { label: '한 분씩 충분히 설명한다', fx: { care: 10, team: -5, delay: 14, energy: -3 }, reply: '설명을 들은 분들은 고개를 끄덕여요. 기다리는 줄은 동료가 버텨 줬어요.', moment: '한 분씩 충분히 설명한 순간', type: 'S' },
-      { label: '공통 질문은 안내문으로 드린다', fx: { care: 4, team: 2, delay: 6, energy: -2 }, reply: '같은 질문이 줄었어요. 안내문을 만드는 데 시간이 조금 들었어요.', moment: '안내문을 만들어 나눈 순간', type: 'A' },
+      { label: '기다린 순서대로 나눠 맡기', fx: { care: 6, team: 3, delay: 8, energy: -4 }, reply: '동료와 나눠 맡으니 줄이 줄어들기 시작해요.', moment: '동료와 상담을 나눈 순간', type: 'E' },
+      { label: '한 분씩 충분히 설명하기', fx: { care: 10, team: -5, delay: 14, energy: -3 }, reply: '설명을 들은 분들은 고개를 끄덕여요. 기다리는 줄은 동료가 버텨 줬어요.', moment: '한 분씩 충분히 설명한 순간', type: 'S' },
+      { label: '공통 질문은 안내문으로 드리기', fx: { care: 4, team: 2, delay: 6, energy: -2 }, reply: '같은 질문이 줄었어요. 안내문을 만드는 데 시간이 조금 들었어요.', moment: '안내문을 만들어 나눈 순간', type: 'A' },
     ],
   },
   pick: {
@@ -80,7 +80,7 @@ const day = {
     { text: '“질문 메모를 하나씩 함께 읽으니 헷갈리던 부분을 찾았어요.”' },
   ],
 };
-day.incident.options.push({label:'약속대로 가온 님과 상담한다', when:s=>!!s.flags.promise, flag:'kept', fx:{care:7,delay:8}, reply:'가온 님이 메모를 들고 상담실에 들어왔어요.',moment:'약속한 상담을 지킨 순간',type:'S'});
+day.incident.options.push({label:'약속대로 가온 님과 상담하기', when:s=>!!s.flags.promise, flag:'kept', fx:{care:7,delay:8}, reply:'가온 님이 메모를 들고 상담실에 들어왔어요.',moment:'약속한 상담을 지킨 순간',type:'S'});
 day.thanks.unshift({if:s=>s.flags.kept,text:'“세 시에 메모를 함께 봐 주셔서 질문을 정리했어요.”'},{if:s=>s.flags.promise,text:'“오늘 상담 약속은 놓쳤어요. 다음에는 언제 만날까요?”'});
 const afternoon = {
   moment: '상담 자료를 이어 준 순간', type: null, kind: 'hands', game: 'rxhandoff', closeup: true, atOff: 300, place: 'meeting',

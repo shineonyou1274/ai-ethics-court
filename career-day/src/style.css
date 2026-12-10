@@ -526,3 +526,9 @@ details.again:not([open]) { position: absolute; top: -3px; right: 0; margin: 0; 
   .todoNow .now small { font-size: 16px; }
   .todoNow .more { width: 28px; height: 28px; }
 }
+
+/* 작업대 손 장면의 3D 없는 기기용 단추 (bench-input.js) · 손 장면의 보기 고르기 (tidy.js flat) */
+.benchControls .benchLine { margin: 12px 0 0; }
+.benchControls .btn.on { border-color: var(--mint-d); background: #eaf6f0; box-shadow: 0 5px 0 #b9dccd; }
+.benchControls .btn:disabled { opacity: .6; }
+#cuPick .pickAsk { margin: 12px 0 2px; font-size: 15px; color: var(--ink); }

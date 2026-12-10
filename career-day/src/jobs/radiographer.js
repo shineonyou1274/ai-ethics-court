@@ -47,9 +47,9 @@ job.scenes = floorDay(job, {
       todo: { label: '10시 촬영 · 이로운 님 손목', known: true, now: (s, i) => s.i >= i && s.i <= i + 2, done: (s, i) => s.i > i + 2 }, // 첫 만남, 자리 잡기, 촬영까지 '지금'
       speaker: '가상 인물 · 이로운', speech: '“가만히 있을 수 있을까 몰라. 오후엔 그 큰 통 같은 데도 들어가야 한다며?”',
       options: [
-        { label: '로운 님 곁에서 촬영 순서를 천천히, 크게 말씀드리고 손목 받침을 미리 보여 드린다', fx: { care: 10, delay: 9, energy: -3 }, reply: '“아, 손만 올려놓으면 되는구나.” 로운 님 어깨가 풀렸어요. 다음 예약이 조금 밀렸어요.', moment: '로운 님께 순서를 천천히 알려 드린 순간', type: 'S' },
-        { label: '가람 님께 조정실 창 너머에서 마이크로 할머니께 말을 걸어 달라고 부탁한다', fx: { care: 5, team: 4, delay: 4 }, flag: 'grandMic', reply: '“그럼 제 목소리 들리게 할게요.” 가람 님이 조정실 앞으로 가요.', moment: '가람 님과 할 일을 나눈 순간', type: 'E' },
-        { label: '오후 CT 때 내가 CT실에 가서 곁에서 설명해 드리겠다고 약속한다', fx: { care: 6, delay: 3, energy: -1 }, flag: 'promise', reply: '“그럼 그때 또 봐요.” 로운 님이 고개를 끄덕여요. 오후에 지킬 약속이 생겼어요.', moment: '오후 CT를 함께하겠다고 약속한 순간', type: 'C' },
+        { label: '로운 님 곁에서 촬영 순서를 천천히, 크게 말씀드리고 손목 받침을 미리 보여 드리기', fx: { care: 10, delay: 9, energy: -3 }, reply: '“아, 손만 올려놓으면 되는구나.” 로운 님 어깨가 풀렸어요. 다음 예약이 조금 밀렸어요.', moment: '로운 님께 순서를 천천히 알려 드린 순간', type: 'S' },
+        { label: '가람 님께 조정실 창 너머에서 마이크로 할머니께 말을 걸어 달라고 부탁하기', fx: { care: 5, team: 4, delay: 4 }, flag: 'grandMic', reply: '“그럼 제 목소리 들리게 할게요.” 가람 님이 조정실 앞으로 가요.', moment: '가람 님과 할 일을 나눈 순간', type: 'E' },
+        { label: '오후 CT 때 내가 CT실에 가서 곁에서 설명해 드리겠다고 약속하기', fx: { care: 6, delay: 3, energy: -1 }, flag: 'promise', reply: '“그럼 그때 또 봐요.” 로운 님이 고개를 끄덕여요. 오후에 지킬 약속이 생겼어요.', moment: '오후 CT를 함께하겠다고 약속한 순간', type: 'C' },
       ] },
     // 손으로 하는 일 ② 자리 잡기: 판 → 모래주머니 → R 표시 → 빛을 손목에만
     { kind: 'hands', game: 'positioning', closeup: true, atOff: 62, place: 'xray', drain: 0, title: '찍을 곳만, 정확하게',
@@ -76,9 +76,9 @@ job.scenes = floorDay(job, {
       // 촬영을 서둘렀으면 여기서 다시 돌아온다 (손 장면에 두면 폰에서 안내 한 줄이 아래로 밀려서, 고르는 장면에 둔다)
       ripple: [{ if: (s) => s.flags.rushedShot, text: '선배가 조정실 문 앞의 표시를 가리켜요. “스위치 누르기 전엔 문부터 봐요.”', fx: { delay: 2, team: -1 } }],
       options: [
-        { label: '촬영실 상황을 보고 정확한 시간을 정해 알린다', fx: { team: 6, delay: 4, energy: -3 }, flag: 'fixedTime', reply: '“14시 20분으로 할게요.” 병동이 이동 준비를 시작했어요.', moment: '정확한 시간을 정해 알린 순간', type: 'E' },
-        { label: '여유 있게 30분 간격으로 잡는다', fx: { care: 4, energy: 2, delay: 6 }, reply: '서두를 일은 없어졌어요. 대신 하루 촬영 수가 줄어 뒤 예약이 밀려요.', moment: '여유 있게 간격을 잡은 순간', type: 'C' },
-        { label: '앞 촬영이 끝나면 그때 연락하겠다고 한다', fx: { energy: 3 }, flag: 'callLater', reply: '통화가 금방 끝났어요. 병동은 아직 언제 내려올지 몰라요.', moment: '시간을 뒤로 미룬 순간', type: 'C' },
+        { label: '촬영실 상황을 보고 정확한 시간을 정해 알리기', fx: { team: 6, delay: 4, energy: -3 }, flag: 'fixedTime', reply: '“14시 20분으로 할게요.” 병동이 이동 준비를 시작했어요.', moment: '정확한 시간을 정해 알린 순간', type: 'E' },
+        { label: '여유 있게 30분 간격으로 잡기', fx: { care: 4, energy: 2, delay: 6 }, reply: '서두를 일은 없어졌어요. 대신 하루 촬영 수가 줄어 뒤 예약이 밀려요.', moment: '여유 있게 간격을 잡은 순간', type: 'C' },
+        { label: '앞 촬영이 끝나면 그때 연락하겠다고 하기', fx: { energy: 3 }, flag: 'callLater', reply: '통화가 금방 끝났어요. 병동은 아직 언제 내려올지 몰라요.', moment: '시간을 뒤로 미룬 순간', type: 'C' },
       ] },
   ],
   pm: [
@@ -108,10 +108,10 @@ job.scenes = floorDay(job, {
         { if: promised, text: '로운 님 CT 때 곁에 있겠다는 약속이 응급 촬영과 겹쳐요.' },
       ],
       options: [
-        { label: '응급 환자부터 찍고, CT는 CT실 동료에게 맡긴다', fx: { team: 5, care: -1, delay: 3, energy: -3 }, reply: '응급 사진이 제때 나갔어요. 로운 님은 CT실 동료가 맞았어요.', moment: '응급 촬영부터 한 순간', type: 'R' },
-        { label: '선배와 응급 환자를 나눠 찍는다', fx: { team: 6, care: 3, delay: 6, energy: -2 }, reply: '두 촬영실을 함께 열어 순서를 나눴어요. 줄이 금방 줄어요.', moment: '선배와 촬영을 나눈 순간', type: 'E' },
-        { label: '대기실에 늦어지는 까닭과 시간을 알린다', fx: { care: 7, team: -1, delay: 5, energy: -3 }, reply: '“알려 주니 기다릴 만해요.” 그동안 선배가 응급 촬영을 시작했어요.', moment: '대기실에 사정을 알린 순간', type: 'S' },
-        { label: '응급 촬영을 마치자마자 약속대로 CT실로 간다', when: promised, fx: { care: 8, team: -2, delay: 10, energy: -4 }, flag: 'kept', reply: '두 분 사진을 서둘러 마치고 CT실로 가요. 일반촬영실은 잠깐 기다려요.', moment: '약속을 지키려고 오후를 다시 짠 순간', type: 'S' },
+        { label: '응급 환자부터 찍고, CT는 CT실 동료에게 맡기기', fx: { team: 5, care: -1, delay: 3, energy: -3 }, reply: '응급 사진이 제때 나갔어요. 로운 님은 CT실 동료가 맞았어요.', moment: '응급 촬영부터 한 순간', type: 'R' },
+        { label: '선배와 응급 환자를 나눠 찍기', fx: { team: 6, care: 3, delay: 6, energy: -2 }, reply: '두 촬영실을 함께 열어 순서를 나눴어요. 줄이 금방 줄어요.', moment: '선배와 촬영을 나눈 순간', type: 'E' },
+        { label: '대기실에 늦어지는 까닭과 시간을 알리기', fx: { care: 7, team: -1, delay: 5, energy: -3 }, reply: '“알려 주니 기다릴 만해요.” 그동안 선배가 응급 촬영을 시작했어요.', moment: '대기실에 사정을 알린 순간', type: 'S' },
+        { label: '응급 촬영을 마치자마자 약속대로 CT실로 가기', when: promised, fx: { care: 8, team: -2, delay: 10, energy: -4 }, flag: 'kept', reply: '두 분 사진을 서둘러 마치고 CT실로 가요. 일반촬영실은 잠깐 기다려요.', moment: '약속을 지키려고 오후를 다시 짠 순간', type: 'S' },
       ] },
     // 약속을 지키러 가기로 했을 때만 열린다: CT실에서 로운 님 곁에
     { kind: 'tasks', atOff: 310, place: 'ct', skip: (s) => !kept(s), drain: 0, goal: '약속대로 CT 곁에 서기', title: '약속한 대로, CT실에서',

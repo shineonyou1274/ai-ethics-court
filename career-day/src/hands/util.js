@@ -1,5 +1,9 @@
 // 손으로 하는 장면들이 함께 쓰는 도구. 캔버스를 기준 크기(baseW × baseH)로 그리고, 화면 크기에 맞춰 늘리고 줄인다.
 
+// 안내 글의 "손가락으로"는 터치 기기에서만 맞는 말이다. 마우스를 쓰는 기기에서는 "마우스로"로 바꿔 보여 준다.
+export const byMouse = () => typeof matchMedia === 'function' && !matchMedia('(any-pointer: coarse)').matches;
+export const pointerWord = (t) => (byMouse() ? String(t).replace(/손가락으로/g, '마우스로') : t);
+
 export function makeCanvas(el, baseW, baseH, label) {
   const cv = document.createElement('canvas');
   cv.className = 'handsCanvas';

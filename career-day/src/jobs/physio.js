@@ -16,9 +16,9 @@ const day = {
     title: '첫 만남의 한마디', body: '치료실에 들어선 서우 님이 창밖을 보며 말해요. 다음 예약 환자도 곧 와요.',
     speaker: '가상 인물 · 한서우', speech: '“동네 빵집에 제 발로 다시 가 보고 싶어요.”',
     options: [
-      { label: '빵집까지의 거리, 계단, 쉬어 갈 곳을 자세히 묻는다', fx: { care: 9, delay: 12, energy: -3 }, flag: 'goalSplit', reply: '“계단이 다섯 칸 있어요. 중간에 벤치도 있고요.” 막연한 바람이 구체적인 길이 됐어요.', moment: '목표를 작은 길로 쪼갠 순간', type: 'I' },
-      { label: '좋은 목표라고 기록하고, 계획된 치료부터 시작한다', fx: { team: 3, care: 2 }, reply: '치료가 제때 시작됐어요. 목표는 기록에 한 줄로 남았어요.', moment: '계획대로 치료를 시작한 순간', type: 'C' },
-      { label: '“금방 가실 수 있을 거예요!” 하고 크게 응원한다', fx: { care: 8, energy: -1 }, flag: 'overpromise', reply: '서우 님 얼굴이 환해져요. 그런데 ‘금방’은 내가 약속할 수 있는 말이었을까요?', moment: '크게 응원한 순간', type: 'S' },
+      { label: '빵집까지의 거리, 계단, 쉬어 갈 곳을 자세히 묻기', fx: { care: 9, delay: 12, energy: -3 }, flag: 'goalSplit', reply: '“계단이 다섯 칸 있어요. 중간에 벤치도 있고요.” 막연한 바람이 구체적인 길이 됐어요.', moment: '목표를 작은 길로 쪼갠 순간', type: 'I' },
+      { label: '좋은 목표라고 기록하고, 계획된 치료부터 시작하기', fx: { team: 3, care: 2 }, reply: '치료가 제때 시작됐어요. 목표는 기록에 한 줄로 남았어요.', moment: '계획대로 치료를 시작한 순간', type: 'C' },
+      { label: '“금방 가실 수 있을 거예요!” 하고 크게 응원하기', fx: { care: 8, energy: -1 }, flag: 'overpromise', reply: '서우 님 얼굴이 환해져요. 그런데 ‘금방’은 내가 약속할 수 있는 말이었을까요?', moment: '크게 응원한 순간', type: 'S' },
     ],
   },
   order: {
@@ -43,9 +43,9 @@ const day = {
     title: '혼자 하는 일이 아니니까', body: '재활팀 회의. 여러 전문직이 맡을 일을 맞춰요.',
     speaker: '재활팀 동료', speech: '“서우 님 이야기, 회의에서 어떻게 전할까요?”',
     options: [
-      { label: '서우 님 말 그대로 “빵집에 가고 싶다”를 먼저 전한다', fx: { care: 5, team: 3, delay: 4 }, flag: 'sharedGoal', reply: '팀원들이 “그럼 우리 목표는 빵집이네요.” 해요.', moment: '환자의 말을 팀에 그대로 전한 순간', type: 'S' },
-      { label: '측정 기록과 변화를 숫자로 정리해 전한다', fx: { team: 7, delay: 4, energy: -2 }, reply: '숫자로 정리하니 팀이 금방 알아들었어요. 서우 님의 바람은 표에 들어가지 않았어요.', moment: '변화를 숫자로 정리한 순간', type: 'I' },
-      { label: '회의는 짧게 끝내고 치료실 준비를 하러 간다', fx: { team: -4, energy: 3, delay: -5 }, reply: '준비 시간을 벌었어요. 팀은 서우 님 목표를 아직 잘 몰라요.', moment: '회의보다 준비를 먼저 챙긴 순간', type: 'R' },
+      { label: '서우 님 말 그대로 “빵집에 가고 싶다”를 먼저 전하기', fx: { care: 5, team: 3, delay: 4 }, flag: 'sharedGoal', reply: '팀원들이 “그럼 우리 목표는 빵집이네요.” 해요.', moment: '환자의 말을 팀에 그대로 전한 순간', type: 'S' },
+      { label: '측정 기록과 변화를 숫자로 정리해 전하기', fx: { team: 7, delay: 4, energy: -2 }, reply: '숫자로 정리하니 팀이 금방 알아들었어요. 서우 님의 바람은 표에 들어가지 않았어요.', moment: '변화를 숫자로 정리한 순간', type: 'I' },
+      { label: '회의는 짧게 끝내고 치료실 준비를 하러 가기', fx: { team: -4, energy: 3, delay: -5 }, reply: '준비 시간을 벌었어요. 팀은 서우 님 목표를 아직 잘 몰라요.', moment: '회의보다 준비를 먼저 챙긴 순간', type: 'R' },
     ],
   },
   incident: {
@@ -56,9 +56,9 @@ const day = {
       { if: (s) => s.flags.goalSplit, text: '오전에 쪼개 둔 목표 덕에 “오늘은 계단 두 칸만” 같은 작은 목표를 바로 꺼낼 수 있어요.', fx: { care: 4 } },
     ],
     options: [
-      { label: '담당 팀과 상의해 오늘 계획을 가볍게 조정한다', fx: { care: 6, team: 4, delay: 12, energy: -4 }, reply: '팀과 짧게 통화해 오늘 계획을 줄였어요. 서우 님이 “다행이다.” 해요.', moment: '팀과 상의해 계획을 조정한 순간', type: 'I' },
-      { label: '계획대로 하되 쉬는 간격을 길게 둔다', fx: { care: 7, delay: 15, energy: -2 }, reply: '천천히, 자주 쉬며 진행했어요. 다음 예약이 15분 밀렸어요.', moment: '쉬는 간격을 늘려 기다린 순간', type: 'S' },
-      { label: '짧게 쉬고 계획대로 진행한다', fx: { care: -5, team: 3, energy: -2 }, reply: '일정은 지켰어요. 서우 님은 끝날 때까지 말이 없었어요.', moment: '계획대로 진행한 순간', type: 'C' },
+      { label: '담당 팀과 상의해 오늘 계획을 가볍게 조정하기', fx: { care: 6, team: 4, delay: 12, energy: -4 }, reply: '팀과 짧게 통화해 오늘 계획을 줄였어요. 서우 님이 “다행이다.” 해요.', moment: '팀과 상의해 계획을 조정한 순간', type: 'I' },
+      { label: '계획대로 하되 쉬는 간격을 길게 두기', fx: { care: 7, delay: 15, energy: -2 }, reply: '천천히, 자주 쉬며 진행했어요. 다음 예약이 15분 밀렸어요.', moment: '쉬는 간격을 늘려 기다린 순간', type: 'S' },
+      { label: '짧게 쉬고 계획대로 진행하기', fx: { care: -5, team: 3, energy: -2 }, reply: '일정은 지켰어요. 서우 님은 끝날 때까지 말이 없었어요.', moment: '계획대로 진행한 순간', type: 'C' },
     ],
   },
   pick: {
@@ -81,7 +81,8 @@ const day = {
 };
 const afternoon = {
   moment: '외출길에서 쉴 곳을 찾은 순간', type: null, kind: 'hands', game: 'physiopath', closeup: true, atOff: 330, place: 'rehab',
-  title: '서우 님과 외출 경로 짚기', body: '서우 님이 빵집까지 걷다가 계단 앞에서 쉬고 싶다고 해요. 길 모형에 벤치와 난간을 설치해 함께 살펴봐요.',
+  title: '서우 님과 외출 길 살피기', body: '서우 님이 빵집까지 걷다가 계단 앞에서 쉬고 싶다고 해요. 길 모형에 벤치와 난간을 놓아 보며 함께 살펴봐요.',
+  fact: '재활 치료에서는 치료실 안의 연습뿐 아니라, 환자가 실제로 다닐 길에 계단이나 쉴 곳이 어디 있는지도 함께 살펴요. 여기서는 아주 단순하게 줄인 체험이에요.',
   grades: {
     neat: { fx: { team: 2 }, text: '서우 님이 계단 전 쉼터와 난간을 짚으며 빵집까지 갈 길을 설명했어요.' },
     redo: { fx: { delay: 3 }, text: '서우 님이 계단 전 쉼터와 난간을 짚으며 빵집까지 갈 길을 설명했어요. 위치를 고쳐 3분 더 걸렸어요.' },
@@ -98,7 +99,7 @@ job.scenes = floorDay(job, {
   ],
   pm:[
     { ...day.incident, kind:'choice', atOff:300, place:'rehab', todo:{label:'오후 활동 조율' }, notice:{via:'동료',text:'서우 님이 잠시 쉬고 싶다고 하세요.'} },
-    {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:afternoon.body}},
+    {...afternoon,todo:{label:afternoon.title},notice:{via:'동료',text:'“서우 님이 빵집 가는 길을 같이 봐 달라고 하세요.”'}},
   ],
 });
 export default job;

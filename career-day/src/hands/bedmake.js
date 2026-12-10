@@ -15,6 +15,7 @@ export function bedmake(el, sc, { sfx, act, done, world }) {
     canRub: () => used,
     onBlocked() { if (Date.now() - warned > 1500) { warned = Date.now(); ui.msg('쓴 시트가 덮여 있어요. 시트부터 걷어 세탁함에 넣어요.', true); } },
     onRub(id, v) { ui.progress('mattress', v); if (v >= 1 && !wiped) { wiped = true; sfx('pop'); act('work'); ui.done('mattress'); ui.msg('매트리스를 구석구석 닦았어요. 이제 새 시트를 깔아요.'); } },
+    onShort(id, dragged) { if (!finished) ui.msg(dragged ? '초록 원 안까지 끌어다 놓아요.' : '시트는 누른 채로 초록 원까지 끌어요.'); },
     onDrop(id) {
       if (id === 'used') { used = true; sfx('pop'); act('work'); ui.done('used'); ui.msg('쓴 시트를 세탁함에 넣었어요. 매트리스의 얼룩을 문질러 닦아요.'); return true; }
       if (id === 'fresh') {
