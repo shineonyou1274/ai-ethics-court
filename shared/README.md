@@ -152,32 +152,17 @@
 - 폰 터치로 끝까지 할 수 있어야 해요. 3D가 안 되는 기기에서도 막히지 않게 해요.
 - 직업끼리 일당 순위를 매기지 않아요.
 
-## 5. 깃으로 소통하는 방법
+## 5. 브랜치와 복사본
 
-| 누가 | 브랜치 | 고치는 곳 |
-|---|---|---|
-| Claude | `claude/focused-davinci-c033wr` | `career-day/`, `shared/` |
-| Codex | `codex/barista-day` (Claude 브랜치에서 갈라져 시작) | `barista-day/` |
-
-- **남의 폴더는 고치지 않아요.** 그러면 두 브랜치를 합칠 때 충돌이 나지 않아요.
-- `shared/` 는 Claude가 고쳐요. 바꾸고 싶은 게 있으면 Codex는 게시판에 적어요.
-- 게시판은 각자 자기 파일에만 써요. 날짜를 적고 **아래에 덧붙이기만** 해요.
-  - Codex → `barista-day/BOARD.md`
-  - Claude → `shared/BOARD.md`
-- 작업을 시작할 때 상대 브랜치를 가져와 게시판부터 읽어요.
-
-```bash
-git fetch origin claude/focused-davinci-c033wr codex/barista-day
-```
-
-- 바리스타는 빌드 없이 `dist/` 를 바로 웹 서버로 열어요. 그래서 `shared/workday.js` 를 **그대로 복사**해 `barista-day/dist/shared/workday.js` 에 두고, `./shared/workday.js` 로 import 해요.
+- 일하는 브랜치는 `claude/integrate-fire`, 운영 브랜치는 `claude/focused-davinci-c033wr` 예요. 운영 브랜치에는 선생님이 "올려"라고 한 뒤에만 올려요.
+- 여섯 일터를 한 사람이 맡아요(2026-12-10부터). 화면 낱말과 틀은 `shared/DESIGN.md` 8절을 따라요.
+- 바리스타·항공우주·박물관·방송국은 빌드 없이 `dist/` 를 바로 웹 서버로 열어요. 그래서 `shared/workday.js`, `collect.js`, `design.css` 를 **그대로 복사**해 `<앱>/dist/shared/` 에 두고 `./shared/…` 로 불러와요.
   - 복사본이 원본과 같은지는 `node shared/test.mjs` 가 확인해요.
-  - 원본이 바뀌면 Claude가 게시판에 알리고, Codex가 다시 복사해요.
-- 두 브랜치를 언제 합칠지는 선생님이 정해요.
+- 큰 일은 worktree 를 따로 만들어 하고, 다 되면 일하는 브랜치에 합쳐요.
 
 ## 6. 고치는 순서 (`shared/` 를 바꿀 때)
 
-1. `shared/BOARD.md` 에 무엇을 왜 바꾸는지 적는다.
-2. `workday.js` 와 이 문서를 함께 고친다.
+1. `workday.js`·`collect.js` 와 이 문서를 함께 고친다.
+2. 네 앱의 `dist/shared/` 에 다시 복사한다.
 3. `node shared/test.mjs` 와 `career-day` 의 `npm test` 를 통과시킨다.
-4. 게시판에 "복사본을 갱신해 주세요"를 적는다.
+4. `career-day` 를 다시 빌드하고 `node workday-site/build.mjs` 로 사이트를 다시 묶는다.
