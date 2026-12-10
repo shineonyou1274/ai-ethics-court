@@ -125,7 +125,7 @@ dialog form button{margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ── 일터마다 다른 것 ── */
-:root{--place:#426b89;--place-d:#253f58}
+:root{--place:#c0477a;--place-d:#93355c}
 #stage{background:#273f52}
 .object-tag{background:#172e40;color:#f6f1da;letter-spacing:.02em}
 .screen-feed{position:absolute;pointer-events:none;transform:translate(-50%,-50%);object-fit:cover;border:3px solid #132733;border-radius:3px}
