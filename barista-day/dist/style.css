@@ -201,7 +201,6 @@ body.flat :is(#world,#sceneButtons,#position,#taskPanel,#progress){display:none!
  .wp-now b,.wp-now .num{font-size:17px}
  #payCoins button,#tasks .coins .wd-btn{font-size:14px}
  .benchControl{font-size:15px;padding:8px 10px}
- .wd-btn{font-size:19px}
 }
 @media(min-width:800px){
  .sheet{padding:28px 26px 0}

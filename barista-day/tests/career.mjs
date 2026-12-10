@@ -39,3 +39,7 @@ const onTime=new Shift();onTime.phase='end';renderWorkdayEnd(container,onTime);a
 console.log('PASS: contextual home link, earned wages independent of sales, delay HUD and no empty overtime row.');
 
 const resting=new Shift();resting.phase='break';assert.match(clockLabel(resting),/쉬는 시간/);assert.doesNotMatch(clockLabel(resting),/undefined/);
+
+// 문 닫을 준비: 앞에서 컵을 씻어 둔 기록이 있어도 시계와 일당이 뒤로 가지 않는다.
+const closing=new Shift();closing.phase='close';closing.index=3;closing.breakTaken=true;closing.cleaned=new Set(['sink']);assert.equal(workClock(closing).end,'16:30');closing.cleaned.delete('sink');assert.equal(workClock(closing).end,'16:30');closing.cleaned.add('table');assert.equal(workClock(closing).end,'16:45');closing.cleaned.add('sink');assert.equal(workClock(closing).end,'17:00');closing.cleaned.add('stock');assert.equal(workClock(closing).end,'17:15');
+console.log('PASS: closing clock never runs backwards.');

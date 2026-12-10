@@ -20,7 +20,8 @@ const hours = min => `${Math.floor(min/60)}시간 ${min%60}분`;
 // 다시 만든 음료 한 잔은 15분 밀림. 120분을 넘는 일은 다음 근무자에게 넘기는 것으로 단순하게 했다.
 export function workClock(state) {
   let base = state.phase==='prep' ? (state.washed?15:0) : Math.min(420,30+state.index*130);
-  if(state.phase==='close') base=420+state.cleaned.size*15;
+  // 문 닫는 일은 테이블 → 컵과 도구 씻기 → 남은 재료 넣기. 앞 손님 때 씻은 기록이 남아 있어도 시계가 뒤로 가지 않게 센다.
+  if(state.phase==='close'){const c=state.cleaned,table=c.has('table');base=420+((table?1:0)+(table&&c.has('sink')?1:0)+(c.has('stock')?1:0))*15}
   if(state.phase==='end') base=480;
   const overtime=state.departureChoice==='stay' ? Math.min(120,state.wasted*15) : 0;
   const workedMin=base+overtime;
