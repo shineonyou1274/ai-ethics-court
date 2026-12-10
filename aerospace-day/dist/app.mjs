@@ -8,7 +8,7 @@ import {createWorld,STATIONS} from './world.mjs';
 import {salaryDay,PAY_NOTE,won,manwon,RIASEC,MIN_WAGE,saveRecordSafe,loadMine,needsWhoCheck,keepSession,startNewSession,walletSummary,careernetUrl,currentSession} from './shared/workday.js';
 import {mountSpace} from './space-ui.mjs';
 import {openSendDialog} from './send-records.mjs';
-import {button,ghost,choice,chip} from './ui.mjs';
+import {button,ghost,choice,chip,tapSafe} from './ui.mjs';
 
 const $=id=>document.getElementById(id),day=new Day(),work=new SpaceWork(),panel=$('panel'),stage=$('stage');
 let world=null,flat=new URLSearchParams(location.search).has('flat'),noGL=false;
@@ -22,6 +22,7 @@ const home=inSite?'<a class="home" href="../">← 다른 일터 고르기</a>':'
 const pins=document.createElement('div');pins.id='stations';
 const meTag=document.createElement('span');meTag.id='meTag';meTag.textContent='나';meTag.setAttribute('aria-hidden','true');
 stage.append(pins,meTag);
+tapSafe(document);
 
 // ── 아래 칸: 스크롤되는 내용 + 늘 보이는 주 버튼 한 줄 ──
 function say(text){radio=text;if($('speech'))$('speech').textContent=text}
