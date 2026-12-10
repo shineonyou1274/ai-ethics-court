@@ -91,5 +91,12 @@ for (const [file, copy] of [['workday.js', '../barista-day/dist/shared/workday.j
   ok(readFileSync(url, 'utf8') === readFileSync(new URL('./' + file, import.meta.url), 'utf8'), `${copy} 가 원본과 같음`);
 }
 
+console.log('보내기 창');
+{
+  const one = readFileSync(new URL('../museum-day/dist/send-records.mjs', import.meta.url), 'utf8');
+  for (const app of ['barista-day', 'aerospace-day', 'broadcast-day']) ok(readFileSync(new URL(`../${app}/dist/send-records.mjs`, import.meta.url), 'utf8') === one, `${app} 의 보내기 창이 박물관 것과 같음`);
+  ok(one.includes('이 코드는 선생님께만 보내요. 친구들이 보는 곳에는 올리지 않아요.') && !one.includes('게시판'), '코드는 선생님께만 보내라고 안내');
+}
+
 console.log(fail ? `\n✗ ${fail}개 실패` : '\n✓ 약속을 모두 지킴');
 process.exit(fail ? 1 : 0);

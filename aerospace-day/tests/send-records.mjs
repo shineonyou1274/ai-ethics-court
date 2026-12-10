@@ -11,7 +11,7 @@ get('sendName').value='12번';get('makeCode').onclick();const code=get('recordCo
 Object.defineProperty(globalThis,'navigator',{value:{clipboard:{writeText:async()=>{throw Error('denied')}}},configurable:true});await get('copyCode').onclick();assert.equal(get('recordCode').selected,true);assert.match(get('sendStatus').textContent,/직접 복사/);
 let copied='';navigator.clipboard.writeText=async s=>copied=s;await get('copyCode').onclick();assert.equal(copied,code);assert.match(get('sendStatus').textContent,/복사했어요/);
 get('sendName').value='13번';get('sendName').oninput();assert.equal(get('recordCode').value,'');assert.equal(get('codeArea').hidden,true);get('closeSend').onclick();assert.equal(d.removed,true);assert.equal(d.children.size,0);assert.equal(openSendDialog().querySelector('#sendName').value,'');assert.equal(writes,0);
-raw='[]';assert.match(openSendDialog().innerHTML,/아직 저장한 출근 기록이 없/);
+raw='[]';assert.match(openSendDialog().innerHTML,/아직 남긴 출근 기록이 없/);
 console.log('PASS: required name, only current person across both apps exported, teacher decode, shop money excluded, copy success/fallback, name/code cleared and no storage writes.');
 
 raw=JSON.stringify([record('aerospace-day','a')]);const switched=openSendDialog(),at=id=>switched.querySelector('#'+id);at('sendName').value='테스트';at('makeCode').onclick();person='other';await at('copyCode').onclick();assert.equal(at('recordCode').value,'');assert.match(at('sendStatus').textContent,/바뀌었어요/);console.log('PASS: changing person invalidates an already-created export code.');

@@ -24,7 +24,7 @@ export function openSendDialog(){
   find('makeCode').onclick=()=>{
    if(currentSession().id!==owner){area.hidden=true;code.value='';status.textContent='출근하는 사람이 바뀌었어요. 창을 닫고 다시 열어 주세요.';return}
    if(!name.value.trim()){status.textContent='번호나 이름을 먼저 적어 주세요.';name.focus();return}
-   code.value=encodeRecords(loadMine(),name.value.trim());area.hidden=false;status.textContent='코드를 만들었어요. 복사해서 선생님께만 보내요.';area.scrollIntoView({block:'nearest'});
+   code.value=encodeRecords(loadMine(),name.value.trim());area.hidden=false;status.textContent='코드를 만들었어요. 복사해서 선생님께만 보내요.';area.scrollIntoView?.({block:'nearest'});
   };
   find('copyCode').onclick=async()=>{
    if(currentSession().id!==owner){code.value='';area.hidden=true;status.textContent='출근하는 사람이 바뀌었어요. 창을 다시 열어 주세요.';return}
