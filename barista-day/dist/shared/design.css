@@ -21,8 +21,8 @@
   --wd-good-line: #8fcfb6;
   --wd-bad-bg: #fdeeea;  /* 실수 안내 */
   /* 일터 색: 앱마다 이 둘만 바꾼다 */
-  --place: #dc795e;      /* 병원 기본값. 카페 #2f6b55, 소방서 #d2553f */
-  --place-d: #b85f47;
+  --place: #bf5538;      /* 병원 기본값. 일터 색은 DESIGN.md §1 표 */
+  --place-d: #9a442d;
   /* 글꼴 */
   --wd-title: "Jua", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --wd-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
