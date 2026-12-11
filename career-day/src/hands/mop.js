@@ -24,7 +24,7 @@ export function mop(el, sc, { sfx, act, done, world }) {
 
   let handle = null;
   if (world) {
-    handle = world.closeup('spill', { onRub: rubbed, onDrop: dropped });
+    handle = world.closeup('spill', { onRub: rubbed, onDrop: dropped, onShort: (id, dragged) => { if (!finished) ui.msg(dragged ? '초록 원 안까지 끌어다 놓아요.' : '안내판은 누른 채로 초록 원까지 끌어요.'); } });
     ui.msg('먼저 무엇부터 할까요? 노란 안내판은 끌어서 옮겨요.');
   } else {
     ui.msg('먼저 무엇부터 할지 골라 눌러요.');

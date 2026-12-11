@@ -1,8 +1,8 @@
 :root {
   color-scheme: light only;
-  --paper: #f7f2e9; --card: #fffdf8; --ink: #263c52; --soft: #7a827f; --line: #e6ddcf;
-  --coral: #dc795e; --coral-d: #b85f47; --mint: #8fcfb6; --mint-d: #3f9d7d; --sun: #f2cf7a; --sky: #dcebf3;
-  --up: #2f8f6c; --down: #c9524a; --role: #dc795e;
+  --paper: #f7f2e9; --card: #fffdf8; --ink: #263c52; --soft: #6f7875; --line: #e6ddcf;
+  --coral: #bf5538; --coral-d: #9a442d; --place: #bf5538; --place-d: #9a442d; --mint: #8fcfb6; --mint-d: #3f9d7d; --sun: #f2cf7a; --sky: #dcebf3;
+  --up: #2f8f6c; --down: #c9524a; --role: #bf5538;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -68,7 +68,7 @@ h3 { font-size: 17px; margin: 18px 0 6px; color: var(--soft); }
 .speech small { display: block; color: var(--soft); font-size: 13px; margin-bottom: 2px; }
 .reply { background: #f3f8f6; border-radius: 16px; padding: 12px 15px; margin: 12px 0 6px; }
 button { font-size: 18px; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
-button:focus-visible { outline: 3px solid #589ac4; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--place); outline-offset: 2px; }
 h1:focus, h2:focus { outline: none; }
 .btn { display: block; width: 100%; padding: 14px 18px; border-radius: 18px; background: var(--coral); color: #fff; box-shadow: 0 5px 0 var(--coral-d); transition: transform .08s, box-shadow .08s; font-size: 20px; margin-top: 14px; }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--coral-d); }
@@ -526,3 +526,37 @@ details.again:not([open]) { position: absolute; top: -3px; right: 0; margin: 0; 
   .todoNow .now small { font-size: 16px; }
   .todoNow .more { width: 28px; height: 28px; }
 }
+
+/* 작업대 손 장면의 3D 없는 기기용 단추 (bench-input.js) · 손 장면의 보기 고르기 (tidy.js flat) */
+.benchControls .benchLine { margin: 12px 0 0; }
+.benchControls .btn.on { border-color: var(--mint-d); background: #eaf6f0; box-shadow: 0 5px 0 #b9dccd; }
+.benchControls .btn:disabled { opacity: .6; }
+#cuPick .pickAsk { margin: 12px 0 2px; font-size: 15px; color: var(--ink); }
+
+/* 위쪽 띠: 아주 좁은 폰에서 직업 이름이 잘릴 때 (main.js 의 fitHud) */
+#hud.snug { gap: 3px; inset-inline: 6px; }
+#hud.snug .gauge { padding: 2px 4px; gap: 2px; }
+#hud.snug #money { padding: 1px 6px; }
+#hud.snug #clock { padding-inline: 6px; }
+#app[class] #clock.wrapName { display: grid; border-radius: 14px; line-height: 1.15; }
+#app[class] #clock.wrapName i { white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; text-align: center; }
+
+/* 틀렸거나 빠뜨렸을 때의 한 줄 */
+.fine.warn { color: var(--coral-d); }
+/* 명찰 화면: 첫 단추는 글을 다 내리지 않아도 보이게 아래에 붙여 둔다 */
+.stickBar { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px 8px; background: linear-gradient(rgba(247,242,233,0), var(--paper) 26%); z-index: 2; }
+.stickBar .btn { margin-top: 0; }
+/* 누를 곳은 44px 이상 (아주 작은 폰은 40px 이상) */
+:root { --tap: 44px; }
+@media (max-width: 360px) { :root { --tap: 40px; } }
+details.again summary { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; }
+details.again:not([open]) { top: calc(11px - var(--tap) / 2); }
+details.ripple:not([open]) summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-height: var(--tap); margin: -7px -12px; padding: 0 12px; }
+.moment { min-height: var(--tap); }
+.link { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: var(--tap); margin-top: 8px; padding: 0 10px; }
+button.rxCell { min-height: var(--tap); }
+#app.pickOn.pickTight2 #ok { min-height: 40px; }
+@media not (min-aspect-ratio: 11/10) { #app.closeOn .ctrl button { width: var(--tap); height: var(--tap); } }
+#app.flowStick #nx { position: sticky; bottom: 4px; z-index: 2; box-shadow: 0 5px 0 var(--coral-d), 0 -6px 10px 8px var(--paper); }
+#app.flowStick #nx:disabled { opacity: 1; background: #dfc1b6; box-shadow: 0 5px 0 #cdb0a5, 0 -6px 10px 8px var(--paper); }
+#panel { scroll-padding-bottom: 14px; } /* 결과가 펴진 뒤 다음 단추까지 내려 줄 때, 단추 아래 그림자까지 보이게 */

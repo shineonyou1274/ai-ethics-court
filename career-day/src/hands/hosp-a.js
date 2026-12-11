@@ -29,10 +29,12 @@ export const handwash = tidy({
 
 export const wristband = tidy({
   stage: 'wristband', title: '팔찌로 환자 확인', hint: '위쪽 3D 화면에서 직접 해요. 차트를 끌어서, 팔찌와 이름·생년월일이 모두 같은 분의 침대 초록 원에 놓아요.',
-  start: '차트에는 윤하늘 · 1968.04.12. 세 침대의 팔찌를 읽어 보세요.',
+  start: '차트에는 윤하늘 · 1968.04.12. 세 침대의 팔찌를 읽어 봐요.',
   items: [{ id: 'chart', label: '팔찌와 이름·생년월일이 모두 같은 분 찾기', kind: 'move', done: '이름도, 생년월일도 같아요. 3번 침대의 하늘 님이에요.' }],
   miss: (id, slot) => (slot === 'bed1' ? '이름이 달라요. 1번 침대는 윤하람 님이에요. 생년월일만 같아요. 이름과 생년월일을 둘 다 견줘요.'
     : '이름은 같지만 생년월일이 달라요. 같은 이름의 환자분이 계실 수 있어서, 두 가지를 모두 견줘요.'),
+  flat: { chart: { ask: '차트에는 ‘윤하늘 · 1968.04.12’라고 적혀 있어요. 어느 침대의 팔찌와 같을까요?', options: [
+    { label: '1번 침대 팔찌: 윤하람 · 1968.04.12', slot: 'bed1' }, { label: '2번 침대 팔찌: 윤하늘 · 1975.09.03', slot: 'bed2' }, { label: '3번 침대 팔찌: 윤하늘 · 1968.04.12', ok: true }] } },
   finish: '“아, 회진 시간이군요.” 하늘 님이 책을 덮어요.',
   good: 'sure', bad: 'recheck',
 });
@@ -65,7 +67,7 @@ export const suturepad = tidy({
   ],
   order: ['s1', 's2', 's3', 's4', 's5', 'cut'],
   early: (id, first) => (id === 'cut' ? '아직 꿰맬 땀이 남았어요. 다 꿰맨 뒤에 실을 잘라요.'
-    : `왼쪽부터 차례로 꿰매요. 먼저 ${first.slice(1)}번 땀이에요. 간격이 고르게요.`),
+    : `왼쪽부터 차례로 꿰매요. 먼저 ${first.slice(1)}번 땀이에요. 간격을 고르게 해요.`),
   finish: '“좋아요, 간격이 고르네요.” 선배가 고개를 끄덕여요.',
   good: 'neat', bad: 'retie',
 });
@@ -103,6 +105,7 @@ export const wastesort = tidy({
   start: '로비와 병실에서 모은 쓰레기예요. 수거함 이름표를 보고 나눠요.',
   items: Object.keys(BIN_OF).map((id) => ({ id, label: `${THING[id]} 알맞은 수거함에`, kind: 'move', done: `${THING[id]} ${BIN_OF[id]} ${id === 'med' ? '자리에 두었어요' : '수거함에 넣었어요'}.` })),
   miss: (id, slot) => (slot === 'medical' ? `의료폐기물 자리에는 닫힌 전용 상자만 둬요. ${WHY[id]}` : `앗, 그 수거함이 아니에요. ${WHY[id]}`),
+  flat: Object.fromEntries(Object.keys(BIN_OF).map((id) => [id, { ask: `${THING[id]} 어디에 둘까요?`, options: [['general', '일반'], ['plastic', '플라스틱'], ['paper', '종이'], ['medical', '의료폐기물']].map(([slot, t]) => (t === BIN_OF[id] ? { label: `${t} ${slot === 'medical' ? '자리' : '수거함'}`, ok: true } : { label: `${t} ${slot === 'medical' ? '자리' : '수거함'}`, slot })) }])),
   finish: '다 나눴어요. 수거차가 오면 바로 실을 수 있어요.',
   good: 'sorted', bad: 'redo',
 });

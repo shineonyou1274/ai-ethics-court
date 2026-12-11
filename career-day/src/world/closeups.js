@@ -52,7 +52,7 @@ function tag(g, text, x, y, z, w = 0.75, h = 0.36) {
   k.fillStyle = '#fffaf0'; k.beginPath(); k.roundRect(0, 0, 320, 150, 28); k.fill(); k.strokeStyle = '#c9b49a'; k.lineWidth = 6; k.stroke();
   k.fillStyle = '#344d63'; k.font = 'bold 92px "Gowun Dodum", sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, 160, 80, 290);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, z); m.rotation.x = -0.55; g.add(m); return m;
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, z); m.rotation.x = -0.55; m.userData.label = true; g.add(m); return m;
 }
 
 function cloth() {
@@ -491,7 +491,7 @@ export const CLOSEUPS = {
       box(g, 1.15, 0.35, 0.85, 1.9, 0.7, 2.0, '#d9cdb6'); box(g, 1.15, 0.715, 0.85, 1.95, 0.03, 2.05, '#efe6d6');
       box(g, 1.15, 0.74, 0.85, 1.65, 0.02, 1.95, '#fffdf8'); tag(g, '기록지 · 박다온', 1.15, 1.1, -0.3, 1.3, 0.3);
       const ROWS = { temp: 0.15, pulse: 0.85, bp: 1.55 }, NAME = { temp: '체온', pulse: '맥박', bp: '혈압' };
-      for (const [id, z] of Object.entries(ROWS)) { tag(g, NAME[id], 0.65, 0.8, z, 0.55, 0.28); box(g, 1.4, 0.755, z, 1.0, 0.008, 0.6, '#eef1ee'); }
+      for (const [id, z] of Object.entries(ROWS)) { tag(g, NAME[id], 0.6, 0.8, z, 0.72, 0.38); box(g, 1.4, 0.755, z, 1.0, 0.008, 0.6, '#eef1ee'); }
       let left = 3;
       return {
         slots: Object.entries(ROWS).map(([id, z]) => ({ id, at: [1.4, z], y: 0.76, r: 0.32 })),
@@ -533,7 +533,7 @@ function tag2(g, lines, x, y, z, w, h, color, even = false) {
   if (lines.length === 1) { k.fillStyle = color || '#344d63'; k.font = `bold ${Math.round(H * 0.5)}px "Gowun Dodum", sans-serif`; k.fillText(lines[0], 260, H / 2 + 3, 490); }
   else { k.fillStyle = even ? '#344d63' : '#6f7875'; k.font = `bold ${Math.round(H * (even ? 0.38 : 0.3))}px "Gowun Dodum", sans-serif`; k.fillText(lines[0], 260, H * 0.3, 490); k.fillStyle = '#344d63'; k.font = `bold ${Math.round(H * 0.38)}px "Gowun Dodum", sans-serif`; k.fillText(lines[1], 260, H * 0.7, 490); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, z); m.rotation.x = -0.55; g.add(m); return m;
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, z); m.rotation.x = -0.55; m.userData.label = !even; m.userData.fixedLabel = even; g.add(m); return m; // even(이미 크게 만든 두 줄 이름표)은 좁은 폰에서 더 키우지 않는다 (closeup.js tick)
 }
 // 차트(클립보드): 이름과 생년월일이 적힌 종이
 function clip(lines) {

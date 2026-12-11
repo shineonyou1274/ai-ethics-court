@@ -19,12 +19,12 @@ export function floorDay(job, p) {
     // 돌아보기의 순간으로 세지 않는다. 손으로 하는 장면이 많아, 순간을 여덟 안으로 모은다 (shared/README.md §2)
     { kind: 'records', at: at(0), place: job.room, todo: { label: t.recordsTodo, known: true }, title: p.recordsTitle || '먼저, 오늘의 기록부터', body: t.records, records: p.records },
     ...am(p.am),
-    { kind: 'choice', isBreak: true, at: at(half), place: 'lounge', todo: { label: '점심과 쉬는 시간', known: true }, title: '잠깐, 나도 숨을 고르기', body: `쉬는 시간 ${br}분. 내 힘을 돌보는 것도 하루의 일이에요.`,
+    { kind: 'choice', isBreak: true, at: at(half), place: 'lounge', todo: { label: '점심과 쉬는 시간', known: true }, title: '잠깐, 나도 숨을 고르기', body: `쉬는 시간 ${br}분. 내 에너지를 돌보는 것도 하루의 일이에요.`,
       speaker: '동료', speech: t.breakSpeech, fact: '근로기준법: 4시간 일하면 30분, 8시간 일하면 1시간 이상 쉬는 시간을 주어야 해요. 쉬는 시간에 일했다면 그건 일한 시간이에요.',
       options: [
-        { label: '쉬는 시간을 다 쓰고 돌아간다', fx: { energy: 18 }, reply: '물 한 잔, 따뜻한 밥 한 그릇. 오후를 버틸 힘이 차올랐어요.', moment: '쉬는 시간을 지킨 순간' },
-        { label: '쉬면서 동료와 오전 이야기를 나눈다', fx: { energy: 11, team: 6 }, reply: t.breakTalk, moment: '동료와 쉬며 이야기 나눈 순간' },
-        { label: '15분만 쉬고 밀린 일을 하러 간다', when: (s) => s.delay > 0, fx: { energy: 2, delay: -15, breakWorked: 15 }, reply: '밀린 일을 조금 따라잡았어요. 대신 쉬지 못한 15분은 일한 시간으로 적혀요.', moment: '쉬는 시간을 줄여 일을 따라잡은 순간' },
+        { label: '쉬는 시간을 다 쓰고 돌아가기', fx: { energy: 18 }, reply: '물 한 잔, 따뜻한 밥 한 그릇. 오후를 버틸 힘이 차올랐어요.', moment: '쉬는 시간을 지킨 순간' },
+        { label: '쉬면서 동료와 오전 이야기를 나누기', fx: { energy: 11, team: 6 }, reply: t.breakTalk, moment: '동료와 쉬며 이야기 나눈 순간' },
+        { label: '15분만 쉬고 밀린 일을 하러 가기', when: (s) => s.delay > 0, fx: { energy: 2, delay: -15, breakWorked: 15 }, reply: '밀린 일을 조금 따라잡았어요. 대신 쉬지 못한 15분은 일한 시간으로 적혀요.', moment: '쉬는 시간을 줄여 일을 따라잡은 순간' },
       ] },
     ...pm(p.pm),
     { kind: 'pick', at: at(p.pickAt + br), place: p.pickPlace || job.room, todo: { label: t.pickTodo, known: true }, ...p.pick },

@@ -39,7 +39,7 @@ export default {
   id: 'hospital',
   name: '모아 병원',
   icon: '🏥',
-  color: '#dc795e', colorD: '#b85f47', // 일터 색 (shared/DESIGN.md §1)
+  color: '#bf5538', colorD: '#9a442d', // 일터 색 (shared/DESIGN.md §1). 큰 버튼의 흰 글자가 4.5:1 이상으로 읽히게 산호색을 조금 짙게 했다
   quiet: ['lounge', 'locker', 'theatre'], // 기다리는 사람이 따라오지 않는 곳
   rooms,
   sets,

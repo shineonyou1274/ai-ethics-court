@@ -16,7 +16,7 @@ function emojiTexture(ch) {
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
 
-export function createWorld(canvas, el, place) {
+export function createWorld(canvas, el, place, opts = {}) {
   // 3D를 못 쓰는 기기인지 먼저 조용히 확인한다 (그대로 만들면 three 가 콘솔에 오류를 남긴다)
   const probe = document.createElement('canvas');
   if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
@@ -163,7 +163,7 @@ export function createWorld(canvas, el, place) {
   function walkTo(pt, arrive = null, note = null) {
     if (!walking || !nav) return false;
     const from = player.root.position, route = nav.path({ x: from.x, z: from.z }, pt);
-    if (!route) { walking.onNote?.('그곳으로는 갈 수 없어요. 가까운 바닥을 눌러 보세요.'); return false; }
+    if (!route) { walking.onNote?.('그곳으로는 갈 수 없어요. 가까운 바닥을 눌러 봐요.'); return false; }
     walking.route = route; walking.arrive = arrive; walking.note = note;
     const end = route[route.length - 1] || pt;
     tapRing.position.set(end.x, 0.065, end.z); tapRing.visible = !arrive; // 갈 곳 고리가 이미 있으면 누른 곳 표시는 따로 두지 않는다
@@ -213,7 +213,17 @@ export function createWorld(canvas, el, place) {
     walking = null; marks.hidden = true; goalRing.visible = goalDot.visible = tapRing.visible = false;
   }
   requestAnimationFrame(animate);
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+  // 문서에 붙인 듣는 함수는 destroy() 에서 한꺼번에 뗀다 (무대를 새로 지을 때마다 쌓이지 않게)
+  const life = new AbortController();
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); }, { signal: life.signal });
+  // 그래픽 장치가 끊겼을 때(탭을 오래 두었거나 메모리가 모자랄 때): 되살아나면 다시 그리고, 몇 초 안에 돌아오지 않으면 3D 없는 화면으로 넘긴다
+  let lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    if (dead) return;
+    e.preventDefault(); clearTimeout(lostTimer);
+    lostTimer = setTimeout(() => { if (!dead && renderer.getContext().isContextLost()) opts.onLost?.(); }, 4000);
+  }, { signal: life.signal });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); if (!dead) { last = performance.now(); resize(); } }, { signal: life.signal });
 
   let drag = null;
   canvas.addEventListener('pointerdown', (e) => {
@@ -336,6 +346,6 @@ export function createWorld(canvas, el, place) {
     closeEnd() { close.end(); },
     closeProject(x, y, z) { return close.project(x, y, z); },
     // 다른 일터로 옮길 때: 그리기를 멈추고 3D 자원을 돌려준다 (일터마다 무대를 새로 짓기 때문)
-    destroy() { dead = true; close.end(); endWalk(); marks.remove(); ro.disconnect(); dispose(scene); renderer.dispose(); renderer.forceContextLoss?.(); },
+    destroy() { dead = true; life.abort(); clearTimeout(lostTimer); close.end(); endWalk(); marks.remove(); ro.disconnect(); dispose(scene); renderer.dispose(); renderer.forceContextLoss?.(); },
   };
 }

@@ -103,8 +103,8 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       if (mode === 'messy') { await dragTo([-1.5, 0.75, 1.3], [0.25, 0.84, -0.68]); } // 판보다 모래주머니 먼저 (막힘)
       await dragTo([-2.4, 0.75, 1.3], [0.85, 0.84, -0.3], S('pos-platedrag'));
       await dragTo([-1.5, 0.75, 1.3], [0.25, 0.84, -0.68]);
-      if (mode === 'messy') await dragTo([2.2, 0.72, 1.0], [1.15, 0.88, -0.05], S('pos-wrongL')); // L (틀림)
-      await dragTo([1.6, 0.72, 1.0], [1.15, 0.88, -0.05]);
+      if (mode === 'messy') await dragTo([2.25, 0.72, 1.0], [0.9, 0.88, -0.1], S('pos-wrongL')); // L (틀림)
+      await dragTo([1.55, 0.72, 1.0], [0.9, 0.88, -0.1]); // 놓을 자리 한가운데 (closeups-hosp-b.js 의 mark.to)
       await rub([[0.85, -0.3, 0.8, 0.8]], 1.0); await p.waitForTimeout(300);
       await shot({ path: S('pos-done3d') });
     },
@@ -142,12 +142,12 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       console.log('   다른 방을 눌렀을 때:', await p.evaluate(() => document.querySelector('#walkMsg')?.textContent || '(안내 없음: ' + document.querySelector('#panel h2')?.textContent + ')')); await shot({ path: `${out}/${tag0}-${tag}-stray.png` });
     }
     const before = await p.evaluate(() => window.__cd.world().where());
-    if (how === 0) { const bb = await p.locator('.mark.goal').boundingBox(); await tapAt(bb.x + bb.width / 2, bb.y + bb.height / 2); }
+    if (how === 0) { await p.waitForTimeout(500); /* 장소 표시가 제자리에 멈춘 뒤에 누른다 */ const bb = await p.locator('.mark.goal').boundingBox(); await tapAt(bb.x + bb.width / 2, bb.y + bb.height / 2); }
     else if (how === 1) { const q = await W(goal.x + 0.3, 0, goal.z + 0.2); await tapAt(q.x, q.y); }
     else await press('#walkGo');
     await p.waitForTimeout(700); await shot({ path: `${out}/${tag0}-${tag}-walking.png` });
     const mid = await p.evaluate(() => window.__cd.world()?.where?.());
-    for (let k = 0; k < 40 && await p.locator('#walkGo').count(); k++) await p.waitForTimeout(250);
+    for (let k = 0; k < 120 && await p.locator('#walkGo').count(); k++) await p.waitForTimeout(250);
     console.log(`   ${tag} 걸어감(${['장소 표시', '바닥', '단추'][how]}) → ${goal.id} (${before.x.toFixed(1)},${before.z.toFixed(1)}) → 중간 (${mid ? mid.x.toFixed(1) + ',' + mid.z.toFixed(1) : '-'})`);
     if (await p.locator('#walkGo').count()) throw new Error('걸어서 닿지 못함: ' + h);
   }
@@ -192,7 +192,7 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       const n = await ch.count(), isChoice = await p.locator('#opts').count();
       // 판단: clean 은 시장에서 "오후에 다시 오겠다"(약속)를 고르고, 불을 끈 뒤 약속을 지키러 간다. messy 는 약속하고 지키지 않는다
       let k = isChoice ? (mode === 'messy' ? Math.min(n - 1, 2) : 0) : step % n;
-      if (isChoice) { const labels = await ch.allTextContents(); const want = labels.findIndex((t) => (mode === 'clean' ? /약속대로|겠다고 약속한다/ : /겠다고 약속한다/).test(t)); if (want >= 0) k = want; }
+      if (isChoice) { const labels = await ch.allTextContents(); const want = labels.findIndex((t) => (mode === 'clean' ? /약속대로|겠다고 약속하기/ : /겠다고 약속하기/).test(t)); if (want >= 0) k = want; }
       if (phone) await ch.nth(k).tap(); else await ch.nth(k).click(); continue;
     }
   }

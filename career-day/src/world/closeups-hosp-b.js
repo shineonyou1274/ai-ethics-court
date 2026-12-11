@@ -62,13 +62,13 @@ export const HOSP_B = {
       tag2(g, ['새봄 님이 말한 이름·생년월일', '김새봄 · 1958.03.14'], -0.9, 2.3, -1.25, 2.4, 0.62);
       tag2(g, ['오늘 검사', '생화학 (칼륨)'], 1.7, 1.25, -1.0, 1.4, 0.48);
       // 튜브 꽂이와 빈 튜브 셋: 뚜껑 색이 검사를 알려 준다
-      const RACK = [['purple', 0.75, '#8e6bbf', '보라 · 혈구'], ['sst', 1.5, '#e2b93b', '노랑 · 생화학'], ['blue', 2.25, '#7fb7d9', '하늘 · 응고']];
+      const RACK = [['purple', 0.75, '#8e6bbf', ['보라', '혈구']], ['sst', 1.5, '#e2b93b', ['노랑', '생화학']], ['blue', 2.25, '#7fb7d9', ['하늘', '응고']]];
       box(g, 1.5, 0.88, -0.2, 2.2, 0.12, 0.42, '#c9bfae');
-      const tubes = {}; for (const [id, x, c, t] of RACK) { tubes[id] = tube(g, x, 0.9, -0.2, c, 0.55); tag2(g, [t], x, 1.0, 0.3, 0.74, 0.32); }
+      const tubes = {}; for (const [id, x, c, t] of RACK) { tubes[id] = tube(g, x, 0.9, -0.2, c, 0.55); tag2(g, t, x, 0.98, 0.42, 0.72, 0.5, null, true); } // 뚜껑 색과 검사 이름을 두 줄로 크게 (작은 폰에서도 읽히게)
       const band = box(tubes.sst, 0, 0.3, 0.06, 0.2, 0.26, 0.04, '#ffffff'); band.visible = false; // 붙인 라벨
       const named = tag2(g, ['김새봄 1958.03.14 ✓'], 1.5, 1.82, -0.35, 1.6, 0.3, '#2f8f6c'); named.visible = false;
       // 라벨 둘: 같은 이름, 다른 생년월일
-      const sticker = (birth) => { const o = new T.Group(); box(o, 0, 0.012, 0, 0.82, 0.024, 0.34, '#ffffff'); box(o, -0.3, 0.026, 0, 0.12, 0.006, 0.26, '#344d63'); tag2(o, ['김새봄 · 생화학', birth], 0, 0.3, 0.08, 1.05, 0.5, null, true); g.add(o); return o; };
+      const sticker = (birth) => { const o = new T.Group(); box(o, 0, 0.012, 0, 0.82, 0.024, 0.34, '#ffffff'); box(o, -0.3, 0.026, 0, 0.12, 0.006, 0.26, '#344d63'); tag2(o, ['김새봄', birth], 0, 0.36, 0.08, 1.2, 0.66, null, true); g.add(o); return o; };
       const lab = sticker('1958.03.14'), labB = sticker('1987.06.02');
       tag(g, '라벨', -2.25, 1.1, 0.25, 0.55, 0.26);
       const okTag = tag2(g, ['꾹 눌렀어요 ✓'], -0.6, 1.45, -0.4, 1.3, 0.3, '#2f8f6c'); okTag.visible = false;
@@ -216,9 +216,10 @@ export const HOSP_B = {
       box(g, -1.95, 0.36, 1.3, 1.7, 0.72, 0.9, '#d9cdb6'); box(g, -1.95, 0.735, 1.3, 1.75, 0.03, 0.95, '#efe6d6');
       const plate = new T.Group(); box(plate, 0, 0.02, 0, 0.82, 0.04, 0.72, '#7d8a8f'); box(plate, 0, 0.042, 0, 0.7, 0.004, 0.6, '#9aa7ad'); mtag(plate, '검출기 판', 0, 0.42, 0.25, 0.85, 0.28); g.add(plate);
       const bag = new T.Group(); ball(bag, 0, 0.08, 0, 0.22, '#c4a27f', [1.4, 0.45, 0.8]); mtag(bag, '모래주머니', 0, 0.42, 0.2, 0.85, 0.28); g.add(bag);
-      const letter = (ch) => { const o = new T.Group(); box(o, 0, 0.03, 0, 0.16, 0.06, 0.16, '#e9d9a0'); mtag2(o, [ch], 0, 0.14, 0.12, 0.3, 0.3, '#344d63'); g.add(o); return o; };
+      // 좌우 표시(R·L): 수레 위에서 글자가 그대로 보이게 크게 만든다. 이름표('좌우 표시')는 글자를 가리지 않게 수레 앞쪽 아래에 둔다
+      const letter = (ch) => { const o = new T.Group(); box(o, 0, 0.03, 0, 0.3, 0.06, 0.3, '#e9d9a0'); mtag2(o, [ch], 0, 0.24, 0.1, 0.46, 0.46, '#344d63'); g.add(o); return o; };
       const R = letter('R'), L = letter('L');
-      box(g, 1.9, 0.35, 1.0, 1.4, 0.7, 0.6, '#d9cdb6'); tag(g, '좌우 표시', 1.9, 1.15, 1.45, 0.8, 0.26);
+      box(g, 1.9, 0.35, 1.0, 1.4, 0.7, 0.6, '#d9cdb6'); tag(g, '좌우 표시', 1.9, 0.2, 1.62, 0.9, 0.3);
       const ok = tag2(g, ['X선은 손목에만 ✓'], 1.9, 1.75, -1.3, 1.7, 0.32, '#2f8f6c'); ok.visible = false;
       const tool = new T.Group(); box(tool, 0, 0.01, 0, 0.18, 0.02, 0.18, '#5c6a7a'); g.add(tool);
       const L0 = { y: 1.0, color: '#f6e27a', opacity: 0.6, dot: 0.08, reach: 0.2 };
@@ -228,8 +229,8 @@ export const HOSP_B = {
         movers: [
           { id: 'plate', obj: plate, from: [-2.4, 1.3], to: W, r: 0.45, y: 0.75, dragY: 0.84, restY: 0.835, lift: 0.15, onPlaced: untag },
           { id: 'bag', obj: bag, from: [-1.5, 1.3], to: [0.25, -0.68], r: 0.4, y: 0.75, dragY: 0.84, restY: 0.84, lift: 0.2, onPlaced: untag },
-          { id: 'mark', obj: R, from: [1.6, 1.0], to: [W[0] + 0.05, W[1] + 0.2], r: 0.25, y: 0.72, dragY: 0.88, restY: 0.88, lift: 0.15 },
-          { id: 'markL', obj: L, from: [2.2, 1.0], to: [W[0] + 0.05, W[1] + 0.2], r: 0.25, y: 0.72, dragY: 0.88, restY: 0.88, lift: 0.15 },
+          { id: 'mark', obj: R, from: [1.55, 1.0], to: [W[0] + 0.05, W[1] + 0.2], r: 0.42, y: 0.72, dragY: 0.88, restY: 0.88, lift: 0.15, onPlaced(o) { o.scale.setScalar(0.6); } },
+          { id: 'markL', obj: L, from: [2.25, 1.0], to: [W[0] + 0.05, W[1] + 0.2], r: 0.42, y: 0.72, dragY: 0.88, restY: 0.88, lift: 0.15 },
         ],
         onRub(id, v) { glow.scale.setScalar(1 - 0.1 * v); if (v >= 1) ok.visible = true; },
         tick(dt, t) { pt.update(t, false); },

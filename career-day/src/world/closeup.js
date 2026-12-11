@@ -8,6 +8,7 @@
 //   알림.onBlocked(무늬 id)    막힌 곳을 문질렀을 때
 //   알림.onMiss(물건 id, 칸 id, 찬 칸?) 칸(slots)이 있는 물건을 다른 칸에 놓았을 때. 물건은 제자리로 돌아간다.
 //                              이미 다른 물건이 놓인 칸 위에 놓으면 세 번째 값이 true 다 (말없이 돌아가지 않게)
+//   알림.onShort(물건 id, 끌었나?) 물건을 누르기만 했거나, 끌다가 초록 원에 못 미쳐 놓았을 때 (제자리로 돌아간다)
 //   알림.onTap(누를 곳 id)     무대가 준 누를 곳(taps)을 손가락으로 눌렀을 때. true 를 돌려주면 받아들인 것 (무대의 onTap 도 알게 된다)
 // 누를 곳(taps): { id, obj } (그 물체를 손가락이 맞히면) 또는 { id, at: [x, z], y, w, d } (그 높이의 네모 안이면).
 //   물건보다 나중에, 문지르기보다 먼저 본다. 누른 뒤 손가락을 움직여도 문지르지 않는다. off 를 켜 둔 곳은 지나친다.
@@ -122,7 +123,7 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     const hit = ray.intersectObjects(free.map((m) => m.obj), true)[0];
     if (hit) {
       const m = free.find((x) => { let o = hit.object; while (o) { if (o === x.obj) return true; o = o.parent; } return false; });
-      cur.drag = { kind: 'move', m }; m.obj.position.y = (m.dragY ?? m.y) + (m.lift ?? 0.25);
+      cur.drag = { kind: 'move', m, sx: e.clientX, sy: e.clientY, far: 0 }; m.obj.position.y = (m.dragY ?? m.y) + (m.lift ?? 0.25);
       if (m.slot) cur.slots.forEach((sl) => { sl.ring.visible = !sl.filled; }); else m.ring.visible = true;
     } else if (tapAt()) {
       cur.drag = { kind: 'tap' };
@@ -150,6 +151,7 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     pointerRay(e);
     if (cur.drag.kind === 'move') {
       const m = cur.drag.m, p = onPlane(m.dragY ?? m.y); if (!p) return;
+      cur.drag.far = Math.max(cur.drag.far, Math.hypot(e.clientX - cur.drag.sx, e.clientY - cur.drag.sy));
       m.obj.position.set(Math.max(-2.8, Math.min(2.8, p.x)), (m.dragY ?? m.y) + (m.lift ?? 0.25), Math.max(-2, Math.min(2, p.z)));
       if (m.slot) {
         const near = slotNear(p);
@@ -174,17 +176,19 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     if (d.kind !== 'move') return;
     const m = d.m; m.ring.visible = false; m.ring.scale.setScalar(1);
     const at = m.obj.position, home = () => m.obj.position.set(m.from[0], m.y, m.from[1]);
+    // 누르기만 했거나(거의 안 움직임) 초록 원에 못 미쳐 놓았을 때: 말없이 돌아가지 않게 알린다. 실수로 세지 않는다
+    const short = () => { home(); if (!cancel) cur.on.onShort?.(m.id, d.far > 12); };
     if (m.slot) {
       cur.slots.forEach((sl) => { sl.ring.visible = false; sl.ring.scale.setScalar(1); });
       const sl = cancel ? null : slotNear(at, true);
-      if (!sl) return home();
+      if (!sl) return short();
       if (sl.filled) { home(); cur.on.onMiss?.(m.id, sl.id, true); return; }
       if (sl.id !== m.slot) { home(); cur.on.onMiss?.(m.id, sl.id); return; }
       if (cur.on.onDrop?.(m.id) !== false) put(m); else home();
       return;
     }
-    if (!cancel && Math.hypot(at.x - m.to[0], at.z - m.to[1]) < m.r && cur.on.onDrop?.(m.id) !== false) put(m);
-    else home();
+    if (cancel || Math.hypot(at.x - m.to[0], at.z - m.to[1]) >= m.r) return short();
+    if (cur.on.onDrop?.(m.id) !== false) put(m); else home();
   }
 
   function slotNear(p, any = false) { // any: 이미 찬 칸도 찾는다 (놓을 때만)
@@ -203,6 +207,41 @@ export function makeCloseup({ scene, camera, canvas, hideWorld, view }) {
     // 집을 수 있는 물건은 살짝 들썩여 눈에 띄게
     for (const m of cur.movers) if (!m.placed && cur.drag?.m !== m) m.obj.position.y = m.y + Math.max(0, Math.sin(t * 3 + m.from[0])) * 0.06;
     cur.built.tick?.(dt, t);
+    // 좁은 폰에서는 이름표를 키운다 (아래 growLabels). 무대가 자리를 잡은 뒤와 칸의 폭이 바뀐 때에만 다시 잰다
+    const w = canvas.clientWidth, step = Math.min(4, Math.floor(cur.t / 0.5));
+    if (w !== cur.labelW || step !== cur.labelStep) { cur.labelW = w; cur.labelStep = step; growLabels(); }
+  }
+
+  // 좁은 폰의 이름표: 폭 430px 폰에서 보이는 크기보다 작아지지 않게 키운다 (320px 에서 1.34배까지).
+  // 옆 이름표와 겹치거나 화면 밖으로 나가면 그 이름표는 닿기 직전까지만 키운다. 무대와 물건은 그대로 둔다.
+  const corner = new T.Vector3();
+  function growLabels() {
+    const k = Math.min(1.34, Math.max(1, 430 / (canvas.clientWidth || 430)));
+    // 집는 물건에 붙은 이름표 가운데 손가락에 잡히는 것(물건의 일부)은 키우지 않는다. 키우면 옆 물건을 가려 엉뚱한 것이 집힌다
+    const held = (o) => { if (o.raycast !== T.Mesh.prototype.raycast) return false; for (let q = o.parent; q; q = q.parent) if (cur.movers.some((m) => m.obj === q)) return true; return false; };
+    const labels = [], fixed = []; cur.g.traverse((o) => { if (!o.geometry?.parameters) return; if (o.userData.label && !held(o)) labels.push(o); else if (o.userData.label || o.userData.fixedLabel) fixed.push(o); });
+    for (const o of labels) o.scale.setScalar(1);
+    if (k <= 1.01 || !labels.length) return;
+    cur.g.updateMatrixWorld(true);
+    const rect = (o) => {
+      const { width, height } = o.geometry.parameters; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { corner.set(sx * width / 2, sy * height / 2, 0).applyMatrix4(o.matrixWorld).project(camera); x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y); }
+      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, s: k };
+    };
+    const rects = labels.map(rect), walls = fixed.map(rect); // walls: 더 키우지 않는 이름표 (비켜 가야 할 자리)
+    const pad = 0.012; // 이름표 사이에 남길 틈 (화면 폭의 0.6%)
+    for (const r of rects) if (r.hx > 0) r.s = Math.min(r.s, Math.max(1, (0.985 - Math.abs(r.cx)) / r.hx)); // 화면 양옆 밖으로 나가지 않게
+    for (let a = 0; a < rects.length; a++) for (let b = a + 1; b < rects.length; b++) {
+      const A = rects[a], B = rects[b]; if (!(A.hx > 0) || !(B.hx > 0)) continue;
+      const fit = Math.max((Math.abs(A.cx - B.cx) - pad) / (A.hx + B.hx), (Math.abs(A.cy - B.cy) - pad) / (A.hy + B.hy)); // 둘을 똑같이 키울 때 닿기 직전의 배율
+      if (fit < k) { const s = Math.max(1, fit); A.s = Math.min(A.s, s); B.s = Math.min(B.s, s); }
+    }
+    for (const A of rects) for (const F of walls) {
+      if (!(A.hx > 0) || !(F.hx > 0)) continue;
+      const fit = Math.max((Math.abs(A.cx - F.cx) - pad - F.hx) / A.hx, (Math.abs(A.cy - F.cy) - pad - F.hy) / A.hy);
+      if (fit < A.s) A.s = Math.max(1, fit);
+    }
+    labels.forEach((o, n) => o.scale.setScalar(rects[n].s));
   }
 
   // 무대 좌표 → 화면 좌표 (실기 검사용)

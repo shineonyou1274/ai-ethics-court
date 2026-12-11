@@ -60,33 +60,36 @@ function filing(g,ui,sc){
   const lock=()=>{if(current<6)return ui.wrong('창구에 아직 서류가 펼쳐져 있어요. 서랍에 보관한 뒤 화면을 잠가요.');screen(['잠김','● ● ●'],'#8cabb8');ui.say('접수 화면이 잠겼어요. 방문자 이름과 연락처가 가려졌어요.');ui.finish();};
   ui.area('잠금 키',1.55,1,1.62,1.45,.63,lock);ui.button('창구 비우기',()=>ui.wrong(current<6?'방문자의 서류가 창구에 남아 있어요.':'방문자 목록이 화면에 남아 있어요. 잠금 키를 눌러요.'));refresh();
 }
+const SPOTS=[['before','계단 앞'],['stairs','계단'],['after','계단 뒤']];
 function pathway(g,ui){
   table(g);box(g,0,.62,-.62,5.5,.13,1.8,'#b8cda3');box(g,0,.71,-.62,5.5,.07,.59,'#e4c7a7');
   for(let i=0;i<4;i++)box(g,-.65+i*.32,.74+i*.07,-.65,.32,.12+i*.14,.82,'#aa937f');
   box(g,2.12,1.04,-.9,.88,.7,.84,'#e5b686');box(g,2.12,1.46,-.9,1.06,.17,1.01,'#a85844');
   print(g,2.12,1.57,-.9,1,.52,['빵집']);ball(g,-2.45,1.21,-1.38,.33,'#79a37d');
-  const locations=[-1.72,0,1.15];locations.forEach((x,i)=>ui.area(String(i),x,.82,-.64,1.03,1.3));
+  const locations=[-1.72,0,1.15];locations.forEach((x,i)=>ui.area(SPOTS[i][0],x,.82,-.64,1.03,1.3,null,SPOTS[i][1]+'에 놓기'));
   let count=0;
   const bench=unit(g,-1.3,.76,1.14),rail=unit(g,1.25,.76,1.14);
   box(bench,0,.25,0,1.05,.14,.45,'#ae7650');box(bench,0,.48,-.18,1.05,.35,.09,'#bb855d');
   for(const x of [-.4,.4]){box(bench,x,.11,0,.1,.22,.38,'#526267');cyl(rail,x,.31,0,.06,.62,'#889397');}box(rail,0,.63,0,1,.10,.12,'#9a764c');
   print(bench,0,.62,.32,.9,.3,['벤치']);print(rail,0,.8,.32,.9,.3,['난간']);
-  ['계단 앞','계단','계단 뒤'].forEach((t,i)=>print(g,locations[i],.72,.25,.95,.28,[t]));
-  for(const [obj,name,goal] of [[bench,'벤치','0'],[rail,'난간','1']]){
+  SPOTS.forEach(([,t],i)=>print(g,locations[i],.72,.25,.95,.28,[t]));
+  for(const [obj,name,goal,did] of [[bench,'벤치','before','계단 앞에 벤치를 놓았어요. 오르기 전에 앉아 쉴 수 있어요.'],[rail,'난간','stairs','계단에 난간을 놓았어요. 손으로 짚고 오를 수 있어요.']]){
     obj.name=name;let placed=false;
     ui.drag(obj,1.32,1,id=>{
       if(placed)return;
-      if(id!==goal)return ui.wrong(obj===bench?(id==='2'?'계단을 지난 뒤예요. 서우 님은 오르기 전에 쉬고 싶다고 했어요.':'계단 한가운데는 앉을 자리를 두기 어려워요.'):'이 길에는 단차가 없어요. 손으로 짚을 곳이 필요한 구간을 찾아요.');
-      obj.position.set(locations[+id],.82,-.67);placed=true;obj.userData.fixed=true;count++;
-      ui.say(name+' 설치를 마쳤어요.');if(count===2)ui.finish();
+      if(id!==goal)return ui.wrong(obj===bench?(id==='after'?'계단을 지난 뒤예요. 서우 님은 계단을 오르기 전에 쉬고 싶다고 했어요.':'계단 한가운데에는 앉을 자리를 두기 어려워요. 오르기 전에 쉴 곳을 찾아요.'):'이 자리는 길이 평평해요. 난간은 손으로 짚고 오르내려야 하는 곳에 놓아요.');
+      obj.position.set(locations[SPOTS.findIndex(x=>x[0]===id)],.82,-.67);placed=true;obj.userData.fixed=true;count++;
+      ui.done(obj===bench?'bench':'rail');ui.say(did);if(count===2)ui.finish();
     });
   }
-  ui.say('서우 님이 계단을 오르기 전에 쉬고 싶대요. 두 시설을 모형 길에 직접 놓아요.');
+  ui.say('빵집까지 가는 길에 계단이 있어요. 서우 님은 계단을 오르기 전에 쉬고 싶어 해요. 벤치와 난간을 알맞은 곳에 놓아요.');
 }
+const PATH_META={title:'길 모형에 벤치와 난간 놓기',hint:'위쪽 3D 화면에서 직접 해요. 벤치와 난간을 끌어서 길 모형의 초록 원에 놓아요.',
+  items:[{id:'bench',label:'쉬어 갈 벤치를 알맞은 곳에 놓기'},{id:'rail',label:'손으로 짚을 난간을 알맞은 곳에 놓기'}]};
 // 약사의 오후 상담(rxhandoff)과 원무행정의 진료실 안내(adminroute)는 hosp-c.js 의 3D 가까이 보기로 옮겼다
 const models={rxcheck:prescription,paperwork:filing,physiopath:pathway};
 export const departmentHands=Object.fromEntries(Object.entries(models).map(([name,model])=>[name,(el,sc,ctx)=>{
   if(!ctx.world&&name==='rxcheck')return flatRx(el,sc,ctx);
   if(!ctx.world&&name==='paperwork')return flatPaper(el,sc,ctx);
-  return workbench(el,sc,ctx,model);
+  return workbench(el,sc,ctx,model,name==='physiopath'?PATH_META:undefined);
 }]));

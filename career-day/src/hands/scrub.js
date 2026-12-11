@@ -1,6 +1,6 @@
 // 손 위생: 여섯 단계마다 손 그림 위의 균을 손가락으로 문질러 지운다.
 // 등급 — thorough: 여섯 단계를 다 함 / rushed: 중간에 서둘러 나감
-import { makeCanvas, loop, drag, capsule, roundRect, segDist } from './util.js';
+import { makeCanvas, loop, drag, capsule, roundRect, segDist, pointerWord } from './util.js';
 
 const W = 320, H = 290, CX = 160;
 const FX = [-45, -15, 15, 45].map((x) => CX + x); // 손가락 네 개의 가운데
@@ -69,7 +69,7 @@ export function scrub(el, sc, { sfx, act, done }) {
     <div class="handsFoot"><div class="meter"><i id="hsBar"></i></div><span id="hsTime">문지른 시간 0초</span></div>
     <button class="btn ghost" id="hsSkip" hidden>여기까지만 하고 서둘러 회진 나가기</button>`;
   const stage = el.querySelector('.handsStage');
-  const c = makeCanvas(stage, W, H, '손 그림. 초록 균 위를 손가락으로 문질러 지워요.');
+  const c = makeCanvas(stage, W, H, pointerWord('손 그림. 초록 균 위를 손가락으로 문질러 지워요.'));
   let step = 0, rubbed = 0, moving = 0, last = null, finished = false, shift = 0;
   const germs = () => STEPS[step].germs;
   let state = STEPS.map((s) => s.germs.map(() => ({ clean: false, pop: 0 })));

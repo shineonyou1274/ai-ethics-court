@@ -22,7 +22,7 @@ const promised = (s) => !!s.flags.promise, kept = (s) => !!s.flags.kept;
 job.scenes = wardDay(job, {
   records: [['밤사이', '모두 잘 주무심 · 701호 윤호 님이 새벽에 한 번 벨을 누름'], ['오늘의 일정', '아침 순회 · 703호 새 입원 준비 · 다음 근무 인계'], ['702호 다온 님', '오늘 일정을 다시 듣고 싶어 함 · 오후 검사 시간이 바뀔 수 있음']],
   am: [
-    { kind: 'order', atOff: 10, place: 'station', drain: 0, title: '기록 너머, 환자 곁으로', body: '인계를 들었어요. 이제 병실을 돌 차례예요. 일의 순서를 맞춰 보세요.',
+    { kind: 'order', atOff: 10, place: 'station', drain: 0, title: '기록 너머, 환자 곁으로', body: '인계를 들었어요. 이제 병실을 돌 차례예요. 일의 순서를 맞춰 봐요.',
       steps: ['야간 근무자에게 인계 듣기', '병실을 돌며 상태와 요청 확인하기', '필요한 도움을 담당 의료진에게 알리기', '확인한 내용을 기록으로 남기기'],
       why: '들은 것을 직접 확인하고, 알리고, 남겨야 다음 사람이 이어받을 수 있어요.', moment: '순회의 순서를 맞춘 순간', type: null }, // 돌아보기의 순간으로 세지 않는다 (순간은 여덟 안)
 
@@ -39,9 +39,9 @@ job.scenes = wardDay(job, {
     { kind: 'choice', atOff: 35, place: 'r702', title: '첫 만남의 한마디', body: '확인을 마치자, 다온 님이 조심스럽게 말을 꺼내요. 다른 병실에서도 기다리는 사람이 있어요.',
       speaker: '가상 인물 · 박다온', speech: '“오늘 일정이 어떻게 되는지 다시 듣고 싶어요.”',
       options: [
-        { label: '곁에 앉아 일정을 처음부터 천천히 설명한다', fx: { care: 12, delay: 15, energy: -4 }, reply: '다온 님 어깨가 한결 내려가요. 다른 병실 순회는 15분 늦어졌어요.', moment: '다온 님 곁에 앉아 설명한 순간', type: 'S' },
-        { label: '핵심만 짧게 말하고, 쪽지에 적어 침대 옆에 붙인다', fx: { care: 6, delay: 5 }, flag: 'memo', reply: '“이거 보면 되겠네요.” 다시 궁금할 때 볼 수 있는 쪽지가 생겼어요.', moment: '일정을 쪽지로 정리해 붙인 순간', type: 'C' },
-        { label: '순회를 마치고 10시쯤 다시 와서 설명하겠다고 약속한다', fx: { care: -2, team: 3 }, flag: 'promise', reply: '“네, 10시에 기다릴게요.” 순회는 제때 이어졌어요. 지켜야 할 약속이 하나 남았어요.', moment: '순회를 먼저 챙기고 약속한 순간', type: 'C' },
+        { label: '곁에 앉아 일정을 처음부터 천천히 설명하기', fx: { care: 12, delay: 15, energy: -4 }, reply: '다온 님 어깨가 한결 내려가요. 다른 병실 순회는 15분 늦어졌어요.', moment: '다온 님 곁에 앉아 설명한 순간', type: 'S' },
+        { label: '핵심만 짧게 말하고, 쪽지에 적어 침대 옆에 붙이기', fx: { care: 6, delay: 5 }, flag: 'memo', reply: '“이거 보면 되겠네요.” 다시 궁금할 때 볼 수 있는 쪽지가 생겼어요.', moment: '일정을 쪽지로 정리해 붙인 순간', type: 'C' },
+        { label: '순회를 마치고 10시쯤 다시 와서 설명하겠다고 약속하기', fx: { care: -2, team: 3 }, flag: 'promise', reply: '“네, 10시에 기다릴게요.” 순회는 제때 이어졌어요. 지켜야 할 약속이 하나 남았어요.', moment: '순회를 먼저 챙기고 약속한 순간', type: 'C' },
       ] },
 
     // 손으로 하는 일 ② 호출 벨: 701호 윤호 님 침대 곁을 살핀다 (베개, 손 닿는 곳의 호출 벨, 침대 난간)
@@ -63,7 +63,7 @@ job.scenes = wardDay(job, {
       body: '약품·물품실이에요. 703호 침대에 쓸 것을 수레에 담아요.',
       tasks: [{ label: '새 시트 한 벌 꺼내기', result: '접힌 새 시트를 수레에 올렸어요.', act: 'work' }, { label: '소독 티슈 챙기기', result: '소독 티슈 통을 챙겼어요. 이제 703호로 가요.', act: 'work' }] },
     { kind: 'hands', game: 'bedmake', closeup: true, atOff: 118, place: 'r703', goal: '침대 정리', title: '퇴원한 자리를 다음 분을 위해',
-      body: '703호 환자분이 오늘 아침 퇴원했어요. 오후에 새 환자분이 들어와요. 침대를 직접 정리해 보세요.',
+      body: '703호 환자분이 오늘 아침 퇴원했어요. 오후에 새 환자분이 들어와요. 침대를 직접 정리해 봐요.',
       moment: '퇴원한 침대를 직접 정리한 순간', type: 'R',
       fact: '병원 침대는 환자가 바뀔 때마다 쓴 시트를 걷고 소독한 뒤 새 시트를 깔아요. 병원에 따라 간호조무사나 환경관리 직원과 나눠 맡기도 해요.',
       grades: {
@@ -77,7 +77,7 @@ job.scenes = wardDay(job, {
       speaker: '함께 일하는 동료', speech: '“다온 님 오후 검사 이동, 누가 챙기면 좋을까요?”',
       options: [
         { label: '“제가 맡을게요.”', fx: { team: 8, energy: -6, delay: 8 }, flag: 'ownTransfer', reply: '동료가 고마워해요. 오후 할 일이 하나 늘었어요.', moment: '일을 먼저 맡겠다고 나선 순간', type: 'E' },
-        { label: '이송 담당 팀에 요청하고, 시간은 내가 다온 님께 알린다', fx: { team: 4, care: 4, delay: 3 }, reply: '각자 잘하는 일로 나눴어요. 다온 님께 알릴 일이 하나 생겼어요.', moment: '일을 알맞은 사람에게 나눈 순간', type: 'S' },
+        { label: '이송 담당 팀에 요청하고, 시간은 내가 다온 님께 알리기', fx: { team: 4, care: 4, delay: 3 }, reply: '각자 잘하는 일로 나눴어요. 다온 님께 알릴 일이 하나 생겼어요.', moment: '일을 알맞은 사람에게 나눈 순간', type: 'S' },
         { label: '“오후 상황을 보고 정해요.”', fx: { energy: 2 }, flag: 'unclear', reply: '회의가 빨리 끝났어요. 그런데 누가 맡을지는 아직 비어 있어요.', moment: '결정을 뒤로 미룬 순간', type: 'C' },
       ] },
 
@@ -94,8 +94,8 @@ job.scenes = wardDay(job, {
       ripple: [{ if: promised, text: '다온 님과 약속한 10시예요.' }], // 바뀌는 값이 없어 한 줄로 보인다 (보기 넷이 폰 한 화면에 들어오게)
       options: [
         { label: '윤호 님 곁에 머물고, 벨은 동료에게', fx: { care: 10, team: -6, delay: 8 }, reply: '윤호 님의 숨이 조금 고르게 돌아왔어요. 동료는 호출 두 개를 한꺼번에 맡았어요.', moment: '불안한 환자 곁에 머문 순간', type: 'S' },
-        { label: '“10분 뒤 올게요.” 하고 차례로 받는다', fx: { care: -4, team: 5, energy: -6, delay: 3 }, reply: '호출이 하나씩 정리됐어요. 10분 뒤 돌아가니 “정말 오셨네요.” 해요.', moment: '호출을 순서대로 정리한 순간', type: 'C' },
-        { label: '동료와 1분 상의해 나눠 맡는다', fx: { team: 7, care: 3, delay: 10, energy: -3 }, reply: '“제가 701호 갈게요.” 짧은 상의 덕에 겹친 일이 풀렸어요. 상의한 만큼 시간이 들었어요.', moment: '동료와 짧게 상의해 나눈 순간', type: 'E' },
+        { label: '“10분 뒤 올게요.” 하고 차례로 받기', fx: { care: -4, team: 5, energy: -6, delay: 3 }, reply: '호출이 하나씩 정리됐어요. 10분 뒤 돌아가니 “정말 오셨네요.” 해요.', moment: '호출을 순서대로 정리한 순간', type: 'C' },
+        { label: '동료와 1분 상의해 나눠 맡기', fx: { team: 7, care: 3, delay: 10, energy: -3 }, reply: '“제가 701호 갈게요.” 짧은 상의 덕에 겹친 일이 풀렸어요. 상의한 만큼 시간이 들었어요.', moment: '동료와 짧게 상의해 나눈 순간', type: 'E' },
         { label: '벨은 동료에게, 약속대로 다온 님께', when: promised, fx: { care: 8, team: -4, delay: 6, energy: -2 }, flag: 'kept', reply: '“벨은 제가 받을게요. 다녀오세요.” 동료가 호출 둘을 맡았어요. 702호로 가요.', moment: '약속대로 다온 님께 다시 간 순간', type: 'S' },
       ] },
     // 약속을 지키러 가기로 했을 때만 열린다: 702호로 걸어가 일정을 다시 설명한다
@@ -133,8 +133,8 @@ job.scenes = wardDay(job, {
         { if: (s) => s.flags.ownTransfer, text: '내가 맡기로 한 검사 이동이에요.', fx: { energy: -4 } },
       ],
       options: [
-        { label: '직접 모시고 가며 순서를 알려 드린다', fx: { care: 8, team: -3, energy: -4, delay: 10 }, reply: '엘리베이터 안에서 다온 님이 “덕분에 덜 떨려요.” 해요. 그동안 새 환자분 안내는 동료가 맡았어요.', moment: '다온 님을 직접 모시고 간 순간', type: 'S' },
-        { label: '이송 담당에게 맡기고, 누가 올지 알린다', fx: { team: 5, care: 2, delay: 2 }, reply: '이송 담당이 바로 왔어요. “저분이 모셔다드릴 거예요.” 다온 님이 고개를 끄덕여요.', moment: '이송 담당과 일을 나눈 순간', type: 'E' },
+        { label: '직접 모시고 가며 순서를 알려 드리기', fx: { care: 8, team: -3, energy: -4, delay: 10 }, reply: '엘리베이터 안에서 다온 님이 “덕분에 덜 떨려요.” 해요. 그동안 새 환자분 안내는 동료가 맡았어요.', moment: '다온 님을 직접 모시고 간 순간', type: 'S' },
+        { label: '이송 담당에게 맡기고, 누가 올지 알리기', fx: { team: 5, care: 2, delay: 2 }, reply: '이송 담당이 바로 왔어요. “저분이 모셔다드릴 거예요.” 다온 님이 고개를 끄덕여요.', moment: '이송 담당과 일을 나눈 순간', type: 'E' },
         { label: '새 환자분 먼저, 다온 님은 동료에게', fx: { care: -2, team: 3, energy: 2, delay: -5 }, reply: '703호 새 환자분께 병실과 호출 벨 쓰는 법을 알려 드렸어요. 다온 님은 동료와 함께 내려갔어요.', moment: '새로 온 환자 안내를 먼저 챙긴 순간', type: 'C' },
       ] },
   ],

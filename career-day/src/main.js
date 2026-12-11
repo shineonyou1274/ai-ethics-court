@@ -1,5 +1,6 @@
 // 화면과 흐름: 직업 고르기 → 하루(장면 열한 개 + 직업마다 손으로 하는 장면) → 일당 명세서 → 퇴근길 돌아보기 → 출근 기록
 import '../../shared/design.css'; // 공통 디자인 토큰 (shared/DESIGN.md)
+import './fonts.css';
 import './style.css';
 import { JOBS, jobById } from './jobs/index.js';
 import { PLACES, placeOf } from './places/index.js';
@@ -20,7 +21,13 @@ const $ = (q) => document.querySelector(q);
 const panel = $('#panel'), hud = $('#hud');
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const on = (q, fn) => panel.querySelectorAll(q).forEach((b) => b.addEventListener('click', () => fn(b)));
+// 화면 크기가 바뀌거나 폰을 돌리면, 지금 장면의 배치를 다시 맞춘다 (장면을 그릴 때 쓴 맞춤을 그대로 다시 돌린다)
+let lastFit = null, refitT = 0;
+const refit = () => { lastFit?.(); fitHud(); world?.resize(); };
+addEventListener('resize', () => { clearTimeout(refitT); refitT = setTimeout(refit, 120); });
+document.fonts?.ready.then(() => setTimeout(refit, 0)); // 글꼴이 늦게 붙으면 글자 폭이 달라진다
 function view(html) {
+  lastFit = null;
   panel.innerHTML = `<div class="view">${html}</div>`; panel.scrollTop = 0;
   const h = panel.querySelector('h1, h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
@@ -41,7 +48,23 @@ if (saved.records?.length) {
   delete saved.records; store.set(saved);
 }
 let diary = loadMine(); // 지금 이 기기에서 출근하는 사람의 기록만 (기기를 함께 쓸 때 앞사람 기록은 숨김)
-const save = () => { saved.current = S && !S.closed ? S : null; store.set(saved); };
+// 퇴근한 하루(S.closed)도 '출근 기록에 남기기'를 누르기 전까지는 그대로 둔다. 명세서·돌아보기에서 새로 고쳐도 그 화면으로 돌아온다.
+// 기록을 남긴 하루(S.kept)만 지운다.
+const save = () => { saved.current = S && !S.kept ? S : null; store.set(saved); };
+// 이어 하기 전에 저장된 하루의 모양을 본다. 판이 바뀌어 장면 수가 다르거나 값이 깨졌으면 조용히 처음부터 한다.
+function validDay(d) {
+  const job = d && typeof d === 'object' ? jobById(d.job) : null; if (!job) return false;
+  const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  if (!Number.isInteger(d.i) || d.i < 0 || d.i >= job.scenes.length) return false;
+  if (d.n !== undefined && d.n !== job.scenes.length) return false; // 하루를 시작한 뒤 장면 수가 바뀐 판
+  if (!d.g || !['care', 'team', 'energy'].every((k) => num(d.g[k], 0, 100))) return false;
+  if (!num(d.delay, 0, 600) || !num(d.breakWorked ?? 0, 0, 600)) return false;
+  if (!Array.isArray(d.log) || !d.flags || typeof d.flags !== 'object') return false;
+  if (d.log.some((l) => !l || typeof l !== 'object' || typeof l.label !== 'string')) return false;
+  if (d.closed && d.i !== job.scenes.length - 1) return false;
+  return true;
+}
+if (saved.current && !validDay(saved.current)) { delete saved.current; store.set(saved); }
 
 // ── 3D 일터 ──
 let world = null, worldPlace = null;
@@ -52,16 +75,24 @@ function ensureWorld(place) {
   world?.destroy(); world = null;
   const old = $('#gl'), canvas = old.cloneNode(false); old.replaceWith(canvas);
   worldPlace = key; $('.fallback')?.remove();
-  try { world = createWorld(canvas, $('#stage'), place); } catch (e) { console.warn('3D 일터를 띄우지 못해 글과 버튼으로 진행해요.', e); world = null; }
+  try { world = noGL ? null : createWorld(canvas, $('#stage'), place, { onLost: lostGL }); } catch (e) { console.warn('3D 일터를 띄우지 못해 글과 버튼으로 진행해요.', e); world = null; }
   $('#app').classList.toggle('flat', !world); // 3D가 없으면 폰에서 위 칸을 줄여 버튼이 밀리지 않게 한다
-  if (!world) { canvas.classList.add('off'); $('#stage').insertAdjacentHTML('afterbegin', `<div class="fallback"><div><b>${place.icon}</b><span class="long">이 기기에서는 3D 일터 대신<br>글과 버튼으로 하루를 보내요.</span><span class="short">3D 없이 글과 버튼으로 해요.</span></div></div>`); }
+  if (!world) { canvas.classList.add('off'); $('#stage').insertAdjacentHTML('afterbegin', `<div class="fallback"><div><b>${place.icon}</b><span class="long">이 기기에서는 3D 화면 대신<br>그림과 버튼으로 하루를 보내요.</span><span class="short">3D 대신 그림과 버튼으로 해요.</span></div></div>`); }
   return world;
+}
+// 하루 도중 그래픽 장치가 끊겨 돌아오지 않을 때: 3D 없는 화면으로 바꾸고, 지금 장면을 다시 연다 (눈금과 진행은 그대로)
+let noGL = false;
+function lostGL() {
+  noGL = true; worldPlace = null; walker = null;
+  if ($('#app').classList.contains('teacher')) { world?.destroy(); world = null; return; }
+  if (S && J) { ensureWorld(placeOf(J)); if (S.closed) { drawHud(); return S.slipSeen ? reflect() : slip(); } S.at = S.i; scene(); } else title();
 }
 
 // ── 지금 하는 하루 ──
 let S = null, J = null;
 // 첫 화면에서 보고 있는 일터. 주소 끝에 #fire-station 처럼 일터 이름이 오면 그 일터부터 보여 준다 (사이트 첫 화면의 단추가 쓴다).
-let focusPlace = PLACES[location.hash.slice(1)] ? location.hash.slice(1) : PLACES[saved.place] ? saved.place : 'hospital';
+const hasPlace = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(PLACES, k);
+let focusPlace = hasPlace(location.hash.slice(1)) ? location.hash.slice(1) : hasPlace(saved.place) ? saved.place : 'hospital';
 // 함께 올린 사이트(/career-day/) 안에서 열렸으면 첫 화면으로 돌아가는 길을 보여 준다. 파일 하나로 열면 숨긴다.
 const inSite = /\/career-day\/(index\.html)?$/.test(location.pathname);
 const wageOf = (job) => CAREERNET[job.careernet];
@@ -79,14 +110,19 @@ let shown = {};
 // 밀린 시간이 있을 때는 늘 두 줄이라(이름 / 시각·밀림) 따로 볼 것이 없다. 높이가 바뀌면 3D를 다시 맞춘다.
 function fitHud() {
   const ck = $('#clock'); if (!ck || hud.hidden) return;
-  const was = ck.className; ck.classList.remove('stack', 'stack2', 'stack3');
-  const i = ck.querySelector('i'), cut = () => !!i && i.clientWidth > 0 && (i.scrollWidth > i.clientWidth + 1 || ck.scrollWidth > ck.clientWidth + 1);
+  const was = ck.className + hud.className; ck.classList.remove('stack', 'stack2', 'stack3', 'wrapName'); hud.classList.remove('snug');
+  const i = ck.querySelector('i'), rng = document.createRange(); if (i) rng.selectNodeContents(i);
+  // 글자 폭은 소수점까지 잰다 (1px 이 안 되게 넘쳐도 말줄임이 생긴다)
+  const cut = () => !!i && i.clientWidth > 0 && (i.scrollWidth > i.clientWidth + 1 || ck.scrollWidth > ck.clientWidth + 1 || (getComputedStyle(i).overflow !== 'visible' && rng.getBoundingClientRect().width > i.getBoundingClientRect().width + 0.05));
   if (!ck.querySelector('small')) { if (cut()) ck.classList.add('stack'); }
   else if (cut()) { // 밀린 시간이 있는데도 잘리면(아주 좁은 폰, 큰 일당): 이름과 시각을 한 줄에, 밀린 시간을 아래 줄에. 그래도 잘리면 세 줄로
     ck.classList.add('stack2');
     if (cut()) ck.classList.replace('stack2', 'stack3');
   }
-  if (was !== ck.className) world?.resize();
+  // 그래도 이름이 잘리면(320px 폰의 긴 직업 이름): 먼저 띠의 틈을 줄이고, 그래도 잘리면 이름을 띄어쓰기에서 두 줄로 나눈다. 이름은 줄이지 않는다
+  if (cut()) hud.classList.add('snug');
+  if (cut()) ck.classList.add('wrapName');
+  if (was !== ck.className + hud.className) world?.resize();
 }
 function drawHud() {
   hud.hidden = false;
@@ -133,12 +169,12 @@ function react(d = {}) {
 
 // ── 시작 화면 ──
 function title() {
-  S = null; J = null; hud.hidden = true; $('#gauges').innerHTML = ''; shown = {}; $('#app').classList.remove('pickOn', 'closeOn', 'handsOn', 'walkDay', 'flowFit', 'flowTight', 'pickTight', 'pickTight2');
+  S = null; J = null; hud.hidden = true; $('#gauges').innerHTML = ''; shown = {}; $('#app').classList.remove('pickOn', 'closeOn', 'handsOn', 'walkDay', 'flowFit', 'flowTight', 'flowStick', 'pickTight', 'pickTight2');
   const P = PLACES[focusPlace]; paintPlace(P);
   const w0 = ensureWorld(P); w0?.dress(null, 'casual'); w0?.stage({ overview: true, hour: 9 });
-  const cur = saved.current && jobById(saved.current.job) ? saved.current : null;
+  const cur = saved.current && validDay(saved.current) ? saved.current : null;
   diary = loadMine();
-  const been = new Set(diary.map((r) => r.job.id));
+  const been = new Set(diary.map((r) => r.job?.id));
   const sum = walletSummary(diary);
   const here = JOBS.filter((j) => j.place === P.id), stamped = here.filter((j) => been.has(j.id)).length;
   const left = JOBS.filter((j) => !been.has(j.id)).length;
@@ -149,7 +185,7 @@ function title() {
     <h1>오늘,<br>출근합니다</h1>
     <p class="lead">한 직업인의 하루를 직접 판단하며 살아 봐요. 내 선택에 따라 오후가 달라지고, 퇴근하면 그날 일한 만큼 일당을 받아요.</p>
     ${diary.length ? wallet(sum) : ''}
-    ${cur && !ask ? `<button class="btn dark" id="resume">${esc(jobById(cur.job).name)}의 하루 이어 하기</button>` : ''}
+    ${cur && !ask ? `<button class="btn dark" id="resume">${esc(jobById(cur.job).name)}${cur.closed ? '의 퇴근길 이어 하기' : '의 하루 이어 하기'}</button>` : ''}
     <button class="btn" id="draw">오늘의 직업 뽑기</button>
     <div class="placeTabs" role="group" aria-label="일터 고르기">${Object.values(PLACES).map((p) => `<button class="placeTab ${p.id === P.id ? 'on' : ''}" data-place="${p.id}" aria-pressed="${p.id === P.id}"><span aria-hidden="true">${p.icon}</span> ${esc(p.name)}</button>`).join('')}</div>
     <h3>직업 도장 카드 · ${esc(P.name)} <span class="stampCount">${stamped} / ${here.length}</span></h3>
@@ -211,14 +247,17 @@ function openTeacher() {
   teacherView({ view, $, esc, back: () => { $('#app').classList.remove('teacher'); title(); } });
 }
 
-function startJob(job) { J = job; S = newDay(job); shown = {}; begin(); }
+function startJob(job) { J = job; S = newDay(job); S.n = job.scenes.length; shown = {}; begin(); }
 function begin() {
   document.documentElement.style.setProperty('--role', J.color);
   focusPlace = J.place; paintPlace(PLACES[J.place]);
   // 걸어 다니는 하루(카페 방식)의 폰 배치: 위쪽 띠를 늘 한 줄로, 고르는 장면을 더 촘촘하게 (style.css 의 .walkDay). 병원 직업들은 그대로다
   $('#app').classList.toggle('walkDay', walkOn(J, placeOf(J)));
   ensureWorld(placeOf(J)); $('#gauges').innerHTML = ''; shown = {};
-  if (S.closed) return S.slipSeen ? reflect() : slip();
+  if (S.closed) { // 퇴근한 뒤 새로 고쳤을 때: 명세서나 돌아보기로 돌아온다
+    if (world) { world.dress(J.look, 'casual'); world.stage({ place: 'outside', hour: 18 }); world.crowd(0); }
+    drawHud(); return S.slipSeen ? reflect() : slip();
+  }
   scene();
 }
 
@@ -243,7 +282,7 @@ function scene() {
   $('#app').classList.toggle('closeOn', sc.kind === 'hands' && !!sc.closeup && !!world);
   $('#app').classList.toggle('pickOn', ['choice', 'order', 'pick', 'leave'].includes(sc.kind)); // 폰 세로의 판단 장면: 3D 칸을 줄여 보기가 모두 한 화면에 들어오게 한다 (shared/DESIGN.md §2-1)
   $('#app').style.removeProperty('--pick'); $('#app').style.removeProperty('--close'); $('#app').classList.remove('closeTight');
-  $('#app').style.removeProperty('--flow'); $('#app').classList.remove('flowFit', 'flowTight');
+  $('#app').style.removeProperty('--flow'); $('#app').classList.remove('flowFit', 'flowTight', 'flowStick');
   fitHud(); world?.resize(); // 3D 칸의 크기를 먼저 정한 뒤 장면을 그린다 (작게 그렸다가 커지지 않게)
   ({ reveal, tasks, records, choice, order, pick, hands, thanks, leave: leaving })[sc.kind](sc, head, body);
   fitHud();
@@ -252,7 +291,7 @@ function scene() {
 // 찾아온 일(무전·출동 벨)과 받은 일 목록을 보여 주고, 다음 일이 있는 자리에 표시를 띄운다.
 // 학생은 바닥이나 표시를 눌러 걷거나, 아래 큰 버튼을 눌러 그 자리로 걸어간다. 닿으면 장면이 열린다. 일터 밖은 소방차로 오간다.
 const VIA = { 일정: '🗓️', 무전: '📻', '출동 벨': '🔔', '호출 벨': '🔔', 팀장: '💬', 동료: '💬', 의사: '🩺', 약속: '🤝', 전화: '📞' };
-Object.assign(VIA, { 호출기: '📟', 간호사: '💬', 선배: '💬', '안내 데스크': '💬', 방문자: '💬' }); // 의사·환경미화 직원의 걷는 하루
+Object.assign(VIA, { '번호 호출': '🔔', '업무 알림': '📋', 호출기: '📟', 간호사: '💬', 선배: '💬', '안내 데스크': '💬', 방문자: '💬' }); // 의사·환경미화 직원의 걷는 하루
 const VIA_SOUND = { '출동 벨': 'bell', '호출 벨': 'bell', 무전: 'radio', 전화: 'radio', 호출기: 'radio' }; // 그 밖(동료·의사·팀장)은 짧은 알림음
 const ro = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 && c % 28 !== 8 ? '으로' : '로'; }; // 받침 따라 '로/으로'
 function inboxHtml(list, tight = false, fold = false) { // fold: PC에서도 목록이 넘치면 마친 일을 한 줄로 모은다 (fitWalk)
@@ -270,7 +309,7 @@ function inboxHtml(list, tight = false, fold = false) { // fold: PC에서도 목
 function goView(sc, st) {
   const P = placeOf(J), N = P.nav;
   unmount?.(); unmount = null;
-  const app = $('#app'); app.classList.remove('handsOn', 'closeOn', 'pickOn', 'flowFit', 'flowTight'); app.style.removeProperty('--flow'); app.classList.add('walkOn'); app.style.removeProperty('--pick'); app.style.removeProperty('--walk'); app.style.removeProperty('--close'); app.classList.remove('closeTight');
+  const app = $('#app'); app.classList.remove('handsOn', 'closeOn', 'pickOn', 'flowFit', 'flowTight', 'flowStick'); app.style.removeProperty('--flow'); app.classList.add('walkOn'); app.style.removeProperty('--pick'); app.style.removeProperty('--walk'); app.style.removeProperty('--close'); app.classList.remove('closeTight');
   drawHud();
   const spot = st.walk ? N.spots[st.walk] : null, far = st.remote ? N.remote[sc.place] : null;
   walkGoal = spot ? { id: st.walk, x: spot.x, z: spot.z } : null;
@@ -313,6 +352,7 @@ let walker = null, walkGoal = null;
 //   ② 그래도 넘치면 걸어가는 법 안내 한 줄을 접는다(3D의 장소 표시와 큰 단추가 같은 말을 한다)
 //   ③ 그래도 넘치면 목록에는 지금 일 하나만 두고, 나머지는 "그다음에도 할 일 N개" 한 줄로 센다.
 function fitWalk(min = 40) {
+  lastFit = () => fitWalk(min);
   const app = $('#app'), v = panel.querySelector('.view'); if (!v || !app.classList.contains('walkOn')) return;
   const cs = getComputedStyle(panel), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const over = () => v.offsetHeight + pad - panel.clientHeight;
@@ -324,7 +364,7 @@ function fitWalk(min = 40) {
   }
   app.style.removeProperty('--walk');
   if (over() <= 0) return;
-  app.style.setProperty('--walk', `${Math.max(min, 52 - Math.ceil((over() + 4) / (window.innerHeight / 100)))}dvh`);
+  app.style.setProperty('--walk', `${Math.max(min, 52 - Math.ceil((over() + 8) / (window.innerHeight / 100)))}dvh`);
   world?.resize();
   if (over() > 0) v.querySelector('.walkHint:not(.note)')?.classList.add('tight');
   if (over() > 0) { const box = v.querySelector('#inboxBox'); if (box) box.innerHTML = inboxHtml(inbox(S, J), true); }
@@ -357,7 +397,7 @@ function reveal(sc, head) {
       <p>${J.shift.start}–${J.shift.end} (쉬는 시간 ${J.shift.breakMin}분) · 하루 ${shiftMin(J) / 60}시간</p>
       <p>시급 약 <b class="jua">${won(hourly)}</b> · 오늘 8시간 일하면 <b class="jua">${won(hourly * 8)}</b></p>
       <p class="fine">세금과 보험료를 떼기 전 금액이에요. 늦게까지 남아 일하면 수당이 붙어요.</p></div>
-    <button class="btn" id="go">명찰 받고 출근하기</button>`);
+    <div class="stickBar"><button class="btn" id="go">명찰 받고 출근하기</button></div>`);
   on('#go', () => { S.started = Date.now(); goNext(); });
 }
 
@@ -386,7 +426,7 @@ function tasks(sc, head, body) {
 function records(sc, head, body) {
   const open = new Set();
   view(`${head}${body}${sc.records.map(([k, v], i) => `<button class="record closed" data-i="${i}"><b>${esc(k)}</b><span>${esc(v)}</span></button>`).join('')}
-    <p class="fine">카드를 눌러 하나씩 펼쳐 보세요.</p><button class="btn" id="nx" disabled>다음 장면으로</button>`);
+    <p class="fine">카드를 눌러 하나씩 펼쳐 봐요.</p><button class="btn" id="nx" disabled>다음 장면으로</button>`);
   fitFlow();
   on('.record', (b) => {
     open.add(b.dataset.i); b.classList.replace('closed', 'open'); world?.action('inspect');
@@ -416,6 +456,7 @@ function choice(sc, head, body) {
 //   ② 그래도 넘치면 앞선 선택 카드를 접는다(누르면 펼쳐진다). 문단은 줄이지 않는다.
 // 내용의 높이는 .view 의 offsetHeight 로 잰다(나타나는 움직임의 영향을 받지 않는다).
 function fitPick() {
+  lastFit = fitPick;
   const app = $('#app'), v = panel.querySelector('.view'); if (!v || !app.classList.contains('pickOn') || getComputedStyle(app).gridTemplateColumns.split(' ').length > 1) return;
   const cs = getComputedStyle(panel), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const over = () => v.offsetHeight + pad - panel.clientHeight;
@@ -434,8 +475,9 @@ function fitPick() {
 //   ③ 그래도 넘치면 앞선 선택 카드를 접고 ④ 그래도 넘치면 글과 단추를 촘촘하게(flowTight) 한다. 넘치지 않는 폰과 PC는 그대로다.
 // 할 일 장면은 다 누른 뒤의 모습(결과 글)으로 잰다(final). 누른 뒤에도 단추가 밀리지 않게. 기록 카드는 닫혀도 펼친 것과 높이가 같다.
 function fitFlow(final) {
+  lastFit = () => fitFlow(final);
   const app = $('#app'), v = panel.querySelector('.view');
-  app.classList.remove('flowFit', 'flowTight'); app.style.removeProperty('--flow');
+  app.classList.remove('flowFit', 'flowTight', 'flowStick'); app.style.removeProperty('--flow');
   if (!v || getComputedStyle(app).gridTemplateColumns.split(' ').length > 1) return;
   const cs = getComputedStyle(panel), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   // final(true): 다 누른 뒤의 모습(결과 글)으로 잠깐 바꿔 잰다. final(false)로 되돌린다
@@ -457,6 +499,8 @@ function fitFlow(final) {
     one.innerHTML = `<summary>앞선 선택 ${rs.length}개가 이어져요</summary>${rs.map((r) => `<div class="rippleItem">${[...r.childNodes].filter((n) => n.nodeName !== 'SUMMARY').map((n) => n.outerHTML ?? esc(n.textContent)).join('')}</div>`).join('')}`;
     rs[0].before(one); rs.forEach((r) => r.remove());
   }
+  // 그래도 넘치면(긴 '알아 두기' 등) 글은 줄이지 않고, '다음 장면으로' 단추를 아래에 붙여 둔다. 글은 그 위에서 밀어 읽는다
+  if (over() > 0) app.classList.add('flowStick');
   world?.resize(); fitHud();
 }
 
@@ -466,12 +510,15 @@ function order(sc, head, body) {
   for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]]; }
   if (shuffled.every((v, i) => v === i)) shuffled.reverse();
   let pos = 0, mistakes = 0;
-  view(`${head}${body}<p class="fine">먼저 할 일부터 차례로 눌러 보세요.</p>
+  view(`${head}${body}<p class="fine" id="ordMsg">먼저 할 일부터 차례로 눌러 봐요.</p>
     ${shuffled.map((i) => `<button class="choice" data-i="${i}"><span class="n">?</span><span>${esc(sc.steps[i])}</span></button>`).join('')}<div id="out"></div>`);
   fitPick();
   on('.choice', (b) => {
     const i = +b.dataset.i; if (b.classList.contains('done')) return;
-    if (i !== pos) { mistakes++; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); sfx('bad'); return; }
+    if (i !== pos) { mistakes++; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); sfx('bad');
+      // 틀리면 글로도 알려 준다 (#panel 이 aria-live 라 화면 낭독기도 읽는다)
+      const m = $('#ordMsg'); m.classList.add('warn'); m.textContent = `아직 이 일의 차례가 아니에요. ${pos ? `${pos + 1}번째로` : '맨 먼저'} 할 일을 다시 골라요.`; return; }
+    { const m = $('#ordMsg'); m.classList.remove('warn'); m.textContent = pos + 1 < n ? '맞아요. 그다음 할 일을 눌러요.' : '차례를 모두 맞췄어요.'; }
     pos++; b.classList.add('done'); b.querySelector('.n').textContent = pos; world?.action('work'); sfx('pop');
     if (pos === n) {
       const r = finishOrder(S, J, mistakes); react(r.d); save();
@@ -522,12 +569,21 @@ function hands(sc, head, body) {
 // 아주 작은 폰(320×568 등)의 손 장면: 지금 할 일 줄이 화면 밖이면, 글을 촘촘하게(closeTight) 한다.
 // 넘치지 않는 폰과 PC는 그대로다. 결과 글은 지금처럼 '다음 장면으로' 단추까지 내려 준다.
 function fitClose() {
+  lastFit = fitClose;
   const app = $('#app'), v = panel.querySelector('.view');
   app.classList.remove('closeTight'); app.style.removeProperty('--close');
   if (!v || !app.classList.contains('closeOn') || getComputedStyle(app).gridTemplateColumns.split(' ').length > 1) return;
-  const bar = () => (v.querySelector('#cuNow') || v.querySelector('.benchControls') || v.querySelector('#hands'))?.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+  // 화면이 나타나는 움직임(.view 가 아래에서 올라온다) 중에도 맞게 재도록, .view 안에서의 자리로 잰다
+  const bar = () => {
+    const e = v.querySelector('#cuNow') || v.querySelector('.benchControls') || v.querySelector('#hands'); if (!e) return 0;
+    const pr = panel.getBoundingClientRect(), top = pr.top + panel.clientTop + parseFloat(getComputedStyle(panel).paddingTop) - panel.scrollTop;
+    return top + (e.getBoundingClientRect().bottom - v.getBoundingClientRect().top) - pr.bottom;
+  };
   if (!(bar() > 0)) return;
-  app.classList.add('closeTight'); // 손 장면은 3D가 주인공이라 3D 칸은 줄이지 않는다. 그래도 넘치면 위의 '손으로 하는 곳으로 내려 주기'가 맡는다
+  app.classList.add('closeTight');
+  // 그래도 지금 할 일 상자가 조금(화면 높이의 3% 안쪽) 걸리면 3D 칸을 그만큼만 줄인다. 손 장면은 3D가 주인공이라 더는 줄이지 않는다
+  // (3D 칸이 낮아지면 물건 사이가 좁아져 집기 어렵다). 많이 넘치면 위의 '손으로 하는 곳으로 내려 주기'가 맡는다
+  const b = bar(), vh = window.innerHeight / 100; if (b > 0 && b <= vh * 3) { app.style.setProperty('--close', `${56 - Math.ceil((b + 2) / vh)}dvh`); world?.resize(); }
 }
 
 function pick(sc, head, body) {
@@ -566,8 +622,8 @@ function leaving(sc, head, body) {
   const late = S.delay;
   if (late > 0) {
     view(`${head}${body}<div class="bubble">오늘 일이 계획보다 <b class="jua">${late}분</b> 밀렸어요. 아직 마치지 못한 기록과 일이 남아 있어요.</div>
-      <button class="choice" id="stay"><span class="n">1</span><span>남아서 마무리하고 퇴근한다<br><small class="fine">연장 근무 ${late}분 · 시급의 1.5배를 받아요 · 에너지가 줄어요</small></span></button>
-      <button class="choice" id="go"><span class="n">2</span><span>확인한 것만 다음 근무자에게 넘기고 정시에 퇴근한다<br><small class="fine">인계가 정확했다면 동료가 이어받기 쉬워요</small></span></button>`);
+      <button class="choice" id="stay"><span class="n">1</span><span>남아서 마무리하고 퇴근하기<br><small class="fine">연장 근무 ${late}분 · 시급의 1.5배를 받아요 · 에너지가 줄어요</small></span></button>
+      <button class="choice" id="go"><span class="n">2</span><span>확인한 것만 다음 근무자에게 넘기고 제시간에 퇴근하기<br><small class="fine">인계가 정확했다면 동료가 이어받기 쉬워요</small></span></button>`);
   } else {
     view(`${head}${body}<div class="bubble">오늘 일은 제시간에 끝났어요. 남은 기록을 다음 근무자에게 넘겨요.</div><button class="btn" id="go">사복으로 갈아입고 퇴근하기</button>`);
   }
@@ -593,11 +649,11 @@ function slip() {
     </table></div>
     <div class="fact"><b>이 일당은 어떻게 나왔을까?</b>
       커리어넷에 실린 ${esc(w.basis || w.name)}의 평균 연봉(중앙값) <b>${manwon(w.wage * 10000)}</b>을 한 달 209시간으로 나눠 시급을 냈어요.
-      ${p.floored ? `이렇게 계산하면 시급이 ${won(p.raw)}인데, ${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}보다 낮아요. 최저임금보다 적게 주는 것은 법으로 막혀 있어서, 오늘 일당은 최저 시급으로 계산했어요. 자료가 조사된 뒤로 최저임금이 올랐기 때문이에요.`
+      ${p.floored ? `이렇게 계산하면 시급이 ${won(p.raw)}인데, ${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}보다 낮아요. 최저 시급보다 적게 주는 것은 법으로 막혀 있어서, 오늘 일당은 최저 시급으로 계산했어요. 자료가 조사된 뒤로 최저 시급이 올랐기 때문이에요.`
         : `${MIN_WAGE.year}년 최저 시급 ${won(MIN_WAGE.hourly)}의 ${(p.hourly / MIN_WAGE.hourly).toFixed(1)}배예요.`}
       ${p.floored ? '' : '처음 일을 시작하면 이보다 적고, '}경력과 일터에 따라 달라져요.</div>
     <p class="fine">자료: 커리어넷 직업정보(${esc(w.from || '출처 표기 없음')}${w.year ? `, ${w.year}년 기준` : ''}). ${esc(J.careernetNote || '')} 직업마다 조사한 사람 수가 적어서, 직업끼리 순위를 매기는 데 쓰면 안 돼요.</p>
-    <button class="btn" id="nx">퇴근길, 오늘을 돌아보기</button>`);
+    <div class="stickBar"><button class="btn" id="nx">퇴근길, 오늘을 돌아보기</button></div>`);
   on('#nx', () => { S.slipSeen = true; save(); reflect(); });
 }
 
@@ -615,7 +671,7 @@ function reflect() {
       else if (k === like) like = null; else hard = k;
       paint();
     }));
-    $('#ask').textContent = like === null ? '먼저, 오늘 가장 끌렸던 순간을 눌러 보세요. 💛' : hard === null ? '이번엔 가장 버거웠던 순간을 눌러 보세요. 🪨' : '다른 순간을 눌러 바꿀 수도 있어요.';
+    $('#ask').textContent = like === null ? '먼저, 오늘 가장 끌렸던 순간을 눌러 봐요. 💛' : hard === null ? '이번엔 가장 버거웠던 순간을 눌러 봐요. 🪨' : '다른 순간을 눌러 바꿀 수도 있어요.';
     const out = $('#meaning');
     if (like !== null && hard !== null) {
       const a = RIASEC[moments[like].type], b = RIASEC[moments[hard].type];
@@ -623,7 +679,7 @@ function reflect() {
         끌린 순간은 <b>${a.what}</b>이었어요. 흥미 유형으로 치면 <b>${a.name}</b> 쪽의 일이에요.<br>
         버거웠던 순간은 <b>${b.what}</b>이었어요(${b.name} 쪽).<br>
         ${moments[like].type === moments[hard].type ? '같은 종류의 일이 끌리기도, 버겁기도 했네요. 어떤 조건에서 달랐는지 떠올려 봐요.' : '이 직업의 하루에는 둘 다 들어 있어요. 끌림이 버거움보다 클지 생각해 봐요.'}
-        <span class="fine" style="display:block">순간 하나로 나를 정할 수는 없어요. 여러 직업의 하루를 보내 보고, 흥미검사 결과와도 견주어 보세요.</span></div>
+        <span class="fine" style="display:block">순간 하나로 나를 정할 수는 없어요. 여러 직업의 하루를 보내 보고, 흥미검사 결과와도 견주어 봐요.</span></div>
         <button class="btn" id="keep">출근 기록에 남기기</button>`;
       $('#keep').onclick = () => {
         const w = wageOf(J);
@@ -636,7 +692,7 @@ function reflect() {
         });
         const errs = checkRecord(rec); if (errs.length) console.warn('출근 기록 약속 어긋남', errs);
         const res = saveRecordSafe(rec); diary = loadMine(); lastSaveFailed = !res.ok;
-        saved.current = null; store.set(saved); sfx('fanfare'); world?.burst('star', 8); done();
+        S.kept = true; save(); sfx('fanfare'); world?.burst('star', 8); done();
       };
     } else out.innerHTML = '';
   };
@@ -654,7 +710,7 @@ function reflect() {
 let lastSaveFailed = false;
 function done() {
   view(`<div class="badge"><div class="big">📒</div><h2>${lastSaveFailed ? '이 기기에 저장하지 못했어요' : '출근 기록에 남겼어요'}</h2>${lastSaveFailed ? '<p class="fine">저장 공간이 막혀 있거나 개인 정보 보호 모드일 수 있어요. 일당과 돌아보기는 화면에 남아 있어요.</p>' : ''}<p>${esc(J.name)}의 하루 · 🪙 ${won(payslip(S, J, annual()).total)}</p></div>
-    <div class="bubble"><b class="jua">지금까지의 출근 기록</b><ol class="path">${diary.map((r) => `<li>${esc(r.job.name)} <span>· ${esc(r.ending.name)} · ${won(r.pay.total)} · 💛 ${esc(r.like.label)}</span></li>`).join('')}</ol></div>
+    <div class="bubble"><b class="jua">지금까지의 출근 기록</b><ol class="path">${diary.map((r) => `<li>${esc(r.job?.name)} <span>· ${esc(r.ending?.name)} · ${won(r.pay?.total || 0)} · 💛 ${esc(r.like?.label)}</span></li>`).join('')}</ol></div>
     <button class="btn" id="again">같은 직업으로 다른 하루 보내기</button><button class="btn ghost" id="home">다른 직업 고르러 가기</button><button class="btn ghost" id="send">선생님께 출근 기록 보내기</button>${inSite ? '<a class="link" href="../">← 다른 일터 고르기</a>' : ''}`);
   on('#again', () => startJob(J)); on('#home', title); on('#send', () => openSend(done));
 }

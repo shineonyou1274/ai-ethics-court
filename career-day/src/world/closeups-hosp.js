@@ -21,6 +21,7 @@ function bigHand(g, x, y, z, up, s = 1.8, sleeve = '#f7f8f3') {
 }
 // 옮기는 물건에 붙인 이름표: 누르는 자리를 가리지 않게 손가락이 닿지 않는 것으로 한다 (물건 자체만 잡힌다)
 function mtag(o, text, x, y, z, w, h) { const m = tag(o, text, x, y, z, w, h); m.raycast = () => {}; return m; }
+function mtag2(o, ...a) { const m = tag2(o, ...a); m.raycast = () => {}; return m; }
 // 작은 동그라미 숫자표 (손 씻기 단계)
 function num(g, n, x, y, z) { return tag2(g, [String(n)], x, y, z, 0.32, 0.32, '#2f8f6c'); }
 
@@ -221,10 +222,10 @@ export const HOSP_A = {
         tag2(g, [t], x, 0.55, -0.3, t.length > 3 ? 1.3 : 1.0, 0.36); // 이름표는 수거함 앞면에 (넣은 물건이 위에서 보이게)
       }
       box(g, 0, 0.35, 1.35, 5.0, 0.7, 0.85, '#b9c2bf'); box(g, 0, 0.705, 1.35, 5.05, 0.02, 0.9, '#d0d8d6'); // 수레
-      const snack = new T.Group(); box(snack, 0, 0.05, 0, 0.36, 0.1, 0.26, '#e98f4a'); ball(snack, 0.12, 0.08, 0.05, 0.08, '#fbfbf6'); mtag(snack, '과자 봉지·휴지', 0, 0.42, 0.2, 1.05, 0.28); g.add(snack);
-      const bottle = new T.Group(); const bt = cyl(bottle, 0, 0.08, 0, 0.08, 0.42, '#bfe0ef', 0.08); bt.rotation.z = Math.PI / 2; cyl(bottle, 0.25, 0.08, 0, 0.045, 0.08, '#3f9d7d').rotation.z = Math.PI / 2; mtag(bottle, '빈 페트병', 0, 0.42, 0.2, 0.85, 0.28); g.add(bottle);
-      const paper = new T.Group(); box(paper, 0, 0.03, 0, 0.5, 0.06, 0.36, '#c9a46b'); box(paper, 0, 0.065, 0, 0.5, 0.01, 0.03, '#a8854f'); mtag(paper, '접은 종이 상자', 0, 0.42, 0.2, 1.05, 0.28); g.add(paper);
-      const med = new T.Group(); box(med, 0, 0.13, 0, 0.36, 0.26, 0.3, '#f2c94c'); box(med, 0, 0.27, 0, 0.38, 0.03, 0.32, '#c99a1e'); mtag(med, '닫힌 의료폐기물 상자', 0, 0.62, 0.2, 1.35, 0.28); g.add(med);
+      const snack = new T.Group(); box(snack, 0, 0.05, 0, 0.36, 0.1, 0.26, '#e98f4a'); ball(snack, 0.12, 0.08, 0.05, 0.08, '#fbfbf6'); mtag2(snack, ['과자 봉지', '휴지'], 0, 0.5, 0.2, 1.15, 0.54, null, true); g.add(snack);
+      const bottle = new T.Group(); const bt = cyl(bottle, 0, 0.08, 0, 0.08, 0.42, '#bfe0ef', 0.08); bt.rotation.z = Math.PI / 2; cyl(bottle, 0.25, 0.08, 0, 0.045, 0.08, '#3f9d7d').rotation.z = Math.PI / 2; mtag2(bottle, ['빈', '페트병'], 0, 0.5, 0.2, 1.0, 0.54, null, true); g.add(bottle);
+      const paper = new T.Group(); box(paper, 0, 0.03, 0, 0.5, 0.06, 0.36, '#c9a46b'); box(paper, 0, 0.065, 0, 0.5, 0.01, 0.03, '#a8854f'); mtag2(paper, ['접은', '종이 상자'], 0, 0.5, 0.2, 1.15, 0.54, null, true); g.add(paper);
+      const med = new T.Group(); box(med, 0, 0.13, 0, 0.36, 0.26, 0.3, '#f2c94c'); box(med, 0, 0.27, 0, 0.38, 0.03, 0.32, '#c99a1e'); mtag2(med, ['닫힌', '의료폐기물 상자'], 0, 0.7, 0.2, 1.25, 0.54, null, true); g.add(med);
       const done = tag2(g, ['분리 끝 · 수거차 준비 ✓'], 0, 2.0, -1.5, 2.1, 0.34, '#2f8f6c'); done.visible = false;
       let left = 4;
       const into = (o) => { o.scale.setScalar(0.8); if (--left === 0) done.visible = true; };

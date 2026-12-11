@@ -24,9 +24,9 @@ export function fireStationDay(job, p) {
     { kind: 'choice', isBreak: true, at: at(half), place: 'lounge', todo: { label: '점심과 쉬는 시간', known: true }, title: '잠깐, 나도 숨을 고르기', body: `쉬는 시간 ${br}분. 벨이 울리면 바로 나가야 하니, 쉴 수 있을 때 쉬는 것도 일이에요.`,
       speaker: '동료', speech: '“먼저 먹고 와요. 무전은 제가 듣고 있을게요.”', fact: '근로기준법: 4시간 일하면 30분, 8시간 일하면 1시간 이상 쉬는 시간을 주어야 해요. 쉬는 시간에 일했다면 그건 일한 시간이에요.',
       options: [
-        { label: '쉬는 시간을 다 쓰고 돌아간다', fx: { energy: 18 }, reply: '따뜻한 밥 한 그릇, 물 한 잔. 오후를 버틸 힘이 차올랐어요.', moment: '쉬는 시간을 지킨 순간' },
-        { label: '쉬면서 동료와 오전 이야기를 나눈다', fx: { energy: 11, team: 6 }, reply: '“아까 호스 펼 때 손발이 잘 맞던데요.” 웃으며 나눈 이야기가 오후의 호흡을 맞춰 줘요.', moment: '동료와 쉬며 이야기 나눈 순간' },
-        { label: '15분만 쉬고 밀린 일을 하러 간다', when: (s) => s.delay > 0, fx: { energy: 2, delay: -15, breakWorked: 15 }, reply: '밀린 일을 조금 따라잡았어요. 대신 쉬지 못한 15분은 일한 시간으로 적혀요.', moment: '쉬는 시간을 줄여 일을 따라잡은 순간' },
+        { label: '쉬는 시간을 다 쓰고 돌아가기', fx: { energy: 18 }, reply: '따뜻한 밥 한 그릇, 물 한 잔. 오후를 버틸 힘이 차올랐어요.', moment: '쉬는 시간을 지킨 순간' },
+        { label: '쉬면서 동료와 오전 이야기를 나누기', fx: { energy: 11, team: 6 }, reply: '“아까 호스 펼 때 손발이 잘 맞던데요.” 웃으며 나눈 이야기가 오후의 호흡을 맞춰 줘요.', moment: '동료와 쉬며 이야기 나눈 순간' },
+        { label: '15분만 쉬고 밀린 일을 하러 가기', when: (s) => s.delay > 0, fx: { energy: 2, delay: -15, breakWorked: 15 }, reply: '밀린 일을 조금 따라잡았어요. 대신 쉬지 못한 15분은 일한 시간으로 적혀요.', moment: '쉬는 시간을 줄여 일을 따라잡은 순간' },
       ] },
     ...wrap('incident', { kind: 'choice', at: after(half + 50), place: p.incidentPlace || job.room, ...p.incident }),
     { kind: 'pick', at: after(half + 120), place: p.pickPlace || job.room, todo: { label: '출동 기록 넘기기', via: '팀장' }, ...p.pick },
