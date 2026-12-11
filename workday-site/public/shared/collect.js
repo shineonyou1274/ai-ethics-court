@@ -39,20 +39,28 @@ export function encodeRecords(records, name = '') {
 }
 
 // 교사 쪽: 붙여 넣은 글에서 코드를 모두 찾아 푼다. 고장 난 코드는 errors 로 알려 준다.
+// 받아들이는 크기: 붙여 넣은 글 200만 자, 코드 하나 20만 자, 한 사람의 기록 200개. 넘으면 버리거나 오류로 알린다.
+const TEXT_MAX = 2_000_000, CODE_MAX = 200_000, ROWS_MAX = 200;
+const TYPES = new Set(['R', 'I', 'A', 'S', 'E', 'C']);
+const typeOf = (v) => (TYPES.has(v) ? v : null);
+const payOf = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 100_000_000 ? n : 0; };
+const dateOf = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
 export function decodeCodes(text) {
-  const found = String(text || '').match(/WD1\.[A-Za-z0-9_-]+\.[a-z0-9]{4}/g) || [];
+  const found = String(text || '').slice(0, TEXT_MAX).match(/WD1\.[A-Za-z0-9_-]+\.[a-z0-9]{4}/g) || [];
   const students = [], errors = [];
   for (const code of found) {
+    if (code.length > CODE_MAX) { errors.push({ code: code.slice(0, 40) + '…', why: '코드가 너무 길어요' }); continue; }
     const [, body, sum] = code.split('.');
     if (check(body) !== sum) { errors.push({ code, why: '글자가 빠졌거나 바뀌었어요' }); continue; }
     try {
       const o = JSON.parse(b64urlDecode(body));
-      if (!Array.isArray(o.r)) throw new Error('rows');
+      if (!o || !Array.isArray(o.r)) throw new Error('rows');
+      // 코드에 든 글은 믿지 않는다: 칸마다 길이를 자르고, 모르는 칸은 버린다
       students.push({
         name: clean(o.n, NAME_MAX),
-        records: o.r.filter((x) => Array.isArray(x) && x.length >= 11).map((x) => ({
-          id: x[0], app: x[1], date: x[2], jobId: x[3], jobName: x[4], pay: Number(x[5]) || 0, ending: x[6],
-          like: x[7], likeType: x[8], hard: x[9], hardType: x[10],
+        records: o.r.filter((x) => Array.isArray(x) && x.length >= 11).slice(0, ROWS_MAX).map((x) => ({
+          id: clean(x[0], 40), app: clean(x[1], 20), date: dateOf(x[2]), jobId: clean(x[3], 30), jobName: clean(x[4], 30), pay: payOf(x[5]), ending: clean(x[6], 40),
+          like: clean(x[7], 60), likeType: typeOf(x[8]), hard: clean(x[9], 60), hardType: typeOf(x[10]),
         })),
       });
     } catch { errors.push({ code, why: '풀 수 없는 코드예요' }); }
@@ -63,7 +71,9 @@ export function decodeCodes(text) {
 // 교사 쪽: 모은 줄 → CSV (엑셀에서 한글이 깨지지 않게 BOM 을 붙인다)
 export function toCsv(rows) {
   const head = ['번호나 이름', '날짜', '앱', '직업', '일당(세전)', '퇴근길', '끌린 순간', '끌린 유형', '버거운 순간', '버거운 유형'];
-  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // 엑셀이 수식으로 읽지 않게, = + - @ 로 시작하는 글자 칸은 앞에 ' 를 붙인다 (숫자는 그대로)
+  const safe = (v) => (typeof v === 'number' ? v : String(v ?? '').replace(/^[\s]*[=+\-@]/, "'$&"));
+  const q = (v) => `"${String(safe(v)).replace(/"/g, '""')}"`;
   const lines = rows.map((r) => [r.name, r.date, r.app, r.jobName, r.pay, r.ending, r.like, r.likeType, r.hard, r.hardType].map(q).join(','));
   return '﻿' + [head.map(q).join(','), ...lines].join('\r\n');
 }

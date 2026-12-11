@@ -2,6 +2,17 @@ import * as T from './vendor/three.module.min.js';
 import {SVGRenderer} from './vendor/SVGRenderer.js';
 import {rooms} from './day.mjs';
 export const clay=0xb26842,cream=0xf5cf92,teal=0x27665e,green=0x4bb687;
+// 가까이 보기 카메라: 위쪽 띠(inset px) 아래 칸에 작업대가 다 들어오게 맞춘다. 브라우저 검사도 이 함수를 그대로 쓴다.
+export const benchHalf=aspect=>Math.max(2.90,4.35/aspect);
+export function frameBench(cam,w,h,inset=0){
+ const eh=h-inset;cam.setViewOffset(w,eh,0,-inset,w,h);
+ cam.position.set(.045,.30,1).normalize().multiplyScalar(benchHalf(w/eh)/Math.tan(cam.fov*Math.PI/360));cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+}
+// 일터 지도 카메라: 띠 아래 칸의 가운데에 건물을 둔다.
+export function frameMap(cam,w,h,inset=0){
+ const eh=h-inset,half=Math.max(2.85,5*eh/w),centre=.6;
+ cam.bottom=centre-half;cam.top=cam.bottom+2*half*h/eh;cam.right=half*w/eh;cam.left=-cam.right;cam.updateProjectionMatrix();
+}
 export function group(parent,x=0,y=0,z=0){
  const g=new T.Group(); parent.add(g);g.position.set(x,y,z);return g;
 }
@@ -32,6 +43,7 @@ function person(p,x,y,z,color,hair){
  oval(g,.23,.14,.23,hair,0,1.44);for(const side of [-1,1])oval(g,.095,.27,.10,color,side*.34,.75);
  return g;
 }
+const AISLE=4.96,DARK=0x253f58;
 export class Studio{
  constructor(host){
  this.host=host;this.scene=new T.Scene();this.camera=new T.OrthographicCamera(-5,5,3,-3,.1,90);this.camera.position.z=24;this.mapCamera=this.camera;
@@ -41,20 +53,25 @@ export class Studio{
  const key=new T.DirectionalLight(0xffead1,2.1);key.position.set(-4,8,9);this.scene.add(key);
  try{if(new URLSearchParams(location.search).get('view')==='flat')throw Error('flat');this.renderer=new T.WebGLRenderer({antialias:true});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))}
  catch{this.renderer=new SVGRenderer();this.flat=true;this.renderer.setClearColor(0xc5d1cd)}
- this.surface=this.renderer.domElement;host.append(this.surface);this.root=group(this.scene);
+ this.surface=this.renderer.domElement;host.append(this.surface);
+ // 그래픽 장치를 잠깐 잃었다가 되찾으면 다시 그린다(필요할 때만 그리는 화면이라 빈 채로 남지 않게).
+ this.surface.addEventListener('webglcontextlost',e=>e.preventDefault());this.surface.addEventListener('webglcontextrestored',()=>this.resize());
+ this.hud=host.parentElement?.querySelector('.wd-hud');this.root=group(this.scene);
  this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.ray=new T.Raycaster();
- this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(host);this.resize();
+ this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(host);if(this.hud)this.observer.observe(this.hud);this.resize();
  }
- resize(){const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;
- if(this.camera.isPerspectiveCamera){
- const cam=this.camera;cam.aspect=w/h;const distance=Math.max(2.90,4.35/cam.aspect)/Math.tan(cam.fov*Math.PI/360);
- cam.position.set(.045,.30,1).normalize().multiplyScalar(distance);cam.lookAt(0,0,0);cam.updateMatrixWorld();
- }else{const half=Math.max(2.85,5*h/w);this.camera.top=half;this.camera.bottom=-half;this.camera.left=-half*w/h;this.camera.right=-this.camera.left}this.camera.updateProjectionMatrix();this.renderer.setSize(w,h);this.draw()}
+ // 3D 위에 겹친 위쪽 띠의 높이. 띠가 3D 밖에 있을 때(퇴근 화면)는 0.
+ inset(){const hud=this.hud;if(!hud||getComputedStyle(hud).position!=='absolute')return 0;let bottom=hud.offsetTop+hud.offsetHeight;
+ const round=this.host.parentElement.querySelector('#mute');if(round&&round.offsetTop<bottom+20)bottom=Math.max(bottom,round.offsetTop+round.offsetHeight); // 위로 올라온 둥근 버튼
+ return Math.min(this.host.clientHeight*.3,bottom+4)}
+ resize(){const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;const inset=this.inset();this.host.dataset.inset=inset;
+ if(this.camera.isPerspectiveCamera)frameBench(this.camera,w,h,inset);else frameMap(this.camera,w,h,inset);
+ this.renderer.setSize(w,h);this.draw()}
  draw(){this.renderer.render(this.scene,this.camera);this.labels?.()}
- reset(){cancelAnimationFrame(this.frame);this.labels=null;this.camera=this.mapCamera;this.host.querySelectorAll('.pin,.object-tag').forEach(n=>n.remove());this.root.traverse(n=>{n.geometry?.dispose();n.material?.dispose()});this.root.clear();this.root.rotation.set(0,0,0);this.root.position.set(0,0,0)}
+ reset(){cancelAnimationFrame(this.frame);this.labels=null;this.camera=this.mapCamera;this.host.querySelectorAll('.pin,.object-tag,.route').forEach(n=>n.remove());this.root.traverse(n=>{n.geometry?.dispose();n.material?.dispose()});this.root.clear();this.root.rotation.set(0,0,0);this.root.position.set(0,0,0)}
  bench(){this.camera=this.benchCamera;this.resize()}
  tag(name,x,y,z=0){const n=document.createElement('span');n.className='object-tag';n.textContent=name;this.host.append(n);
- const prev=this.labels;const pos=new T.Vector3(x,y,z);this.labels=()=>{prev?.();const p=pos.clone().project(this.camera);n.style.left=(50+50*p.x)+'%';n.style.top=(50-50*p.y)+'%'};return n}
+ const prev=this.labels;const pos=new T.Vector3(x,y,z);this.labels=()=>{prev?.();const p=pos.clone().project(this.camera),W=this.host.clientWidth,half=n.offsetWidth/2+4;n.style.left=Math.max(half,Math.min(W-half,(.5+.5*p.x)*W))+'px';n.style.top=(50-50*p.y)+'%'};return n}
  point(e){const r=this.surface.getBoundingClientRect();this.ndc.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
  this.ray.setFromCamera(this.ndc,this.camera);const v=this.ray.ray.intersectPlane(this.plane,new T.Vector3());return new T.Vector2(v.x,v.y)}
  hit(pt,list){this.scene.updateMatrixWorld(true);return this.ray.intersectObjects(list,true)[0]?.object}
@@ -81,18 +98,26 @@ export class Studio{
  const crew=[person(g,2.15,.04,-1.2,0x435e75,0x38373c),person(g,-2.1,.04,-2.1,0xd0935f,0x493828)];
  crew[0].rotation.y=-.5;crew[0].children.at(-1).rotation.x=-.92;
  const guest=person(g,3.46,.04,-2.67,0xc47e71,0x4b3535);guest.rotation.y=-.3;
- const coord=i=>[spots[i][0]-.53,spots[i][1]+.82];
+ const coord=i=>[spots[i][0]-.53,spots[i][1]+.45]; // 앞줄 방의 벽에 가리지 않는 자리
  const [sx,sz]=coord(at);avatar.position.set(sx,.05,sz);
  const tag=document.createElement('span');tag.className='object-tag name-tag';tag.textContent='나';this.host.append(tag);
- this.labels=()=>{const pos=avatar.localToWorld(new T.Vector3(-.42,.72,.29)).project(this.camera);tag.style.left=(50+50*pos.x)+'%';tag.style.top=(50-50*pos.y)+'%';pins.forEach((n,i)=>{const [x,z]=spots[i],pt=g.localToWorld(new T.Vector3(x,1.18,z-.82)).project(this.camera);n.style.left=((pt.x+1)*50)+'%';n.style.top=((1-pt.y)*50)+'%'});};
+ const path=i=>{const [x,z]=coord(i),sx=avatar.position.x,sz=avatar.position.z,aisle=sx+x>0?AISLE:-AISLE;
+ return Math.abs(z-sz)<.1?[[sx,sz],[x,z]]:[[sx,sz],[aisle,sz],[aisle,z],[x,z]]};
+ // 다음 일이 있는 방까지 가는 길: 3D 위에 점선으로 그려서 가구나 사람에 가리지 않게 해요. 걷는 동안과 도착한 뒤에는 지워요.
+ const NS='http://www.w3.org/2000/svg',route=document.createElementNS(NS,'svg');route.setAttribute('class','route');route.setAttribute('aria-hidden','true');
+ const lines=['edge','dash'].map(c=>{const l=document.createElementNS(NS,'polyline');l.setAttribute('class',c);route.append(l);return l});this.host.append(route);
+ let routePoints=[];
+ const drawRoute=()=>{routePoints=!visit||coord(goal).every((v,k)=>Math.abs(v-[avatar.position.x,avatar.position.z][k])<.1)?[]:path(goal)};
+ drawRoute();
+ this.labels=()=>{const W=this.host.clientWidth,H=this.host.clientHeight,pos=avatar.localToWorld(new T.Vector3(0,1.66,0)).project(this.camera);tag.style.left=(50+50*pos.x)+'%';tag.style.top=(50-50*pos.y)+'%';
+ const line=segment?'':routePoints.map(([x,z])=>{const v=g.localToWorld(new T.Vector3(x,.1,z)).project(this.camera);return ((v.x+1)*W/2).toFixed(1)+','+((1-v.y)*H/2).toFixed(1)}).join(' ');lines.forEach(l=>l.setAttribute('points',line));
+ pins.forEach((n,i)=>{const [x,z]=spots[i],pt=g.localToWorld(new T.Vector3(x-.1,1.6,z-1.49)).project(this.camera);n.style.left=Math.max(2,Math.min(W-n.offsetWidth-2,(pt.x+1)*W/2))+'px';n.style.top=((1-pt.y)*50)+'%'});};
  let segment=null;
- const walk=i=>{if(!visit||segment)return;const [x,z]=coord(i),sx=avatar.position.x,sz=avatar.position.z;
- const aisle=sx+x>0?4.96:-4.96;
- const points=Math.abs(z-sz)<.1?[[sx,sz],[x,z]]:[[sx,sz],[aisle,sz],[aisle,z],[x,z]];
+ const walk=i=>{if(!visit||segment)return;const [x,z]=coord(i),points=path(i);
  segment={i,points,start:performance.now()};
- if(this.motion.matches){avatar.position.set(x,.05,z);segment=null;this.draw();arrive(i)}};
+ if(this.motion.matches){avatar.position.set(x,.05,z);segment=null;drawRoute();this.draw();arrive(i)}};
  this.walk=walk;
- const frame=t=>{if(segment){const s=segment,f=Math.max(0,Math.min(1,(t-s.start)/(400*s.points.length))),u=f*(s.points.length-1),k=Math.min(Math.floor(u),s.points.length-2),a=s.points[k],b=s.points[k+1];avatar.position.set(a[0]+(b[0]-a[0])*(u-k),.05+.04*Math.abs(Math.sin(f*12)),a[1]+(b[1]-a[1])*(u-k));if(f===1){segment=null;arrive(s.i);if(this.root.children[0]!==floorMesh)return}}
+ const frame=t=>{if(segment){const s=segment,f=Math.max(0,Math.min(1,(t-s.start)/(400*s.points.length))),u=f*(s.points.length-1),k=Math.min(Math.floor(u),s.points.length-2),a=s.points[k],b=s.points[k+1];avatar.position.set(a[0]+(b[0]-a[0])*(u-k),.05+.04*Math.abs(Math.sin(f*12)),a[1]+(b[1]-a[1])*(u-k));if(f===1){segment=null;drawRoute();arrive(s.i);if(this.root.children[0]!==floorMesh)return}}
  if(!this.flat&&!this.motion.matches){crowd[0].position.z=1.9+Math.sin(t/2350)*.3;crowd[2].rotation.y=.45*Math.sin(t/3200)}
  if(segment||(!this.flat&&!this.motion.matches)||!this.floorDrawn){this.draw();this.floorDrawn=true}
  this.frame=requestAnimationFrame(frame)};
