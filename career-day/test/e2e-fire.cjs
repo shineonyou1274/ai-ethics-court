@@ -85,12 +85,12 @@ const opt = phone ? { ...phone, deviceScaleFactor: 1 } : { viewport: { width: 12
       console.log('   다른 방을 눌렀을 때:', await p.evaluate(() => document.querySelector('#walkMsg')?.textContent || '(안내 없음: ' + document.querySelector('#panel h2')?.textContent + ')')); await shot({ path: `${out}/${tag0}-${tag}-stray.png` });
     }
     const before = await p.evaluate(() => window.__cd.world().where());
-    if (how === 0) { const bb = await p.locator('.mark.goal').boundingBox(); await tapAt(bb.x + bb.width / 2, bb.y + bb.height / 2); }
+    if (how === 0) { await p.waitForTimeout(500); /* 장소 표시가 제자리에 멈춘 뒤에 누른다 */ const bb = await p.locator('.mark.goal').boundingBox(); await tapAt(bb.x + bb.width / 2, bb.y + bb.height / 2); }
     else if (how === 1) { const q = await W(goal.x + 0.3, 0, goal.z + 0.2); await tapAt(q.x, q.y); }
     else await p.click('#walkGo');
     await p.waitForTimeout(700); await shot({ path: `${out}/${tag0}-${tag}-walking.png` });
     const mid = await p.evaluate(() => window.__cd.world()?.where?.());
-    for (let k = 0; k < 40 && await p.locator('#walkGo').count(); k++) await p.waitForTimeout(250);
+    for (let k = 0; k < 120 && await p.locator('#walkGo').count(); k++) await p.waitForTimeout(250);
     console.log(`   ${tag} 걸어감(${['장소 표시', '바닥', '단추'][how]}) → ${goal.id} (${before.x.toFixed(1)},${before.z.toFixed(1)}) → 중간 (${mid ? mid.x.toFixed(1) + ',' + mid.z.toFixed(1) : '-'})`);
     if (await p.locator('#walkGo').count()) throw new Error('걸어서 닿지 못함: ' + h);
   }
